@@ -47,6 +47,7 @@ class TimbanganController extends Controller
             'tujuan_id' => $request->tujuan_id,
             'produk_id' => $request->produk_id,
             'prod_date' => $request->prod_date,
+            'plan' => $request->plan,
             'note' => $request->note
         ]);
 
@@ -63,6 +64,7 @@ class TimbanganController extends Controller
         $data->update([
             'produk_id' => $request->produk_id,
             'prod_date' => $request->prod_date,
+            'plan' => $request->plan,
             'note' => $request->note
         ]);
 

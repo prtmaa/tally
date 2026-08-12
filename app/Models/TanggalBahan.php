@@ -15,6 +15,7 @@ class TanggalBahan extends Model
     protected $fillable = [
         'tanggal',
         'user_id',
+        'note',
     ];
 
     public function timbangans()

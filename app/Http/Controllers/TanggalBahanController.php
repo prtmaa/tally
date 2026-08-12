@@ -14,7 +14,7 @@ class TanggalBahanController extends Controller
 
     public function data()
     {
-        $tanggalbahan = TanggalBahan::with('user')->orderBy('created_at', 'desc')->get();
+        $tanggalbahan = TanggalBahan::with('user')->orderBy('created_at', 'asc')->get();
 
         return datatables()
             ->of($tanggalbahan)
@@ -35,7 +35,8 @@ class TanggalBahanController extends Controller
                 $edit = '';
                 $delete = '';
 
-                if ($tanggalbahan->isOwner()) {
+                if (auth()->user()->role == 'Master') {
+
                     $edit = '<button type="button"
                             onclick="editForm(`' . route('tanggalbahan.update', $tanggalbahan->id) . '`)"
                             class="btn btn-sm btn-info btn-flat">
@@ -49,13 +50,26 @@ class TanggalBahanController extends Controller
                             </button>';
                 }
 
+                // USER hanya bisa edit miliknya sendiri
+                elseif (
+                    auth()->user()->role == 'User' &&
+                    $tanggalbahan->isOwner()
+                ) {
+
+                    $edit = '<button type="button"
+                            onclick="editForm(`' . route('tanggalbahan.update', $tanggalbahan->id) . '`)"
+                            class="btn btn-sm btn-info btn-flat">
+                            <i class="fa fa-pen"></i>
+                            </button>';
+                }
+
                 return '
-                    <div class="btn-group">
-                        ' . $view . '
-                        ' . $edit . '
-                        ' . $delete . '
-                    </div>
-                ';
+                            <div class="btn-group">
+                                ' . $view . '
+                                ' . $edit . '
+                                ' . $delete . '
+                            </div>
+                        ';
             })
 
             ->rawColumns(['aksi', 'tanggal'])
@@ -66,6 +80,7 @@ class TanggalBahanController extends Controller
     {
         $tanggalbahan = new TanggalBahan();
         $tanggalbahan->tanggal = $request->tanggal;
+        $tanggalbahan->note = $request->note;
         $tanggalbahan->user_id = auth()->id();
         $tanggalbahan->save();
 
@@ -83,6 +98,7 @@ class TanggalBahanController extends Controller
     {
         $tanggalbahan = TanggalBahan::find($id);
         $tanggalbahan->tanggal = $request->tanggal;
+        $tanggalbahan->note = $request->note;
         $tanggalbahan->update();
 
         return response()->json('Data berhasil diubah', 200);

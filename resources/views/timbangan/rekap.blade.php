@@ -1,9 +1,22 @@
+    <style>
+        #modalRekap table {
+            font-size: 12px !important;
+        }
+
+        #modalRekap table th,
+        #modalRekap table td {
+            font-size: 12px !important;
+            padding: 4px 6px !important;
+            vertical-align: middle;
+        }
+    </style>
+
     <div class="modal fade" id="modalRekap">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
 
                 <div class="modal-header">
-                    <h5 class="modal-title">Rekap</h5>
+                    <h6 class="modal-title">Rekap</h6>
                     <button type="button" class="close" data-dismiss="modal">&times;</button>
                 </div>
 

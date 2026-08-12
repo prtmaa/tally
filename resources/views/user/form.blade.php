@@ -65,6 +65,7 @@
                                     <option value="" disabled selected>Pilih role...</option>
                                     <option value="Master">Master</option>
                                     <option value="User">User</option>
+                                    <option value="ByProduk">ByProduk</option>
                                 </select>
                                 <span class="help-block with-errors"></span>
                             </div>

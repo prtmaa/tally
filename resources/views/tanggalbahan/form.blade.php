@@ -27,6 +27,18 @@
                             </div>
                         </div>
 
+                        <div class="form-group row">
+                            <label for="note" class="col-md-4 col-md-offset-1 control-label">
+                                Keterangan
+                            </label>
+                            <div class="col-md-8">
+                                <input type="text" name="note" id="note" class="form-control" required
+                                    oninvalid="this.setCustomValidity('Keterangan harus diisi')"
+                                    oninput="this.setCustomValidity('')" autofocus>
+                                <span class="help-block with-errors"></span>
+                            </div>
+                        </div>
+
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal"><i

@@ -15,6 +15,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('tujuan_id')->constrained()->cascadeOnDelete();
             $table->foreignId('produk_id')->constrained()->cascadeOnDelete();
+            $table->string('prod_date')->nullable();
+            $table->string('note')->nullable();
             $table->timestamps();
         });
     }

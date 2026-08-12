@@ -22,16 +22,23 @@
 
                         <div class="form-group row">
                             <label for="nama_tujuan" class="col-md-2 col-md-offset-1 control-label">
-                                @if ($tanggal->jenis == 'Frozen')
-                                    Rak
+                                @if ($tanggal->tipe == 'Frozen')
+                                    Frozen
                                 @else
                                     DO
                                 @endif
                             </label>
                             <div class="col-md 6">
-                                <input type="text" name="nama_tujuan" id="nama_tujuan" class="form-control" required
-                                    oninvalid="this.setCustomValidity('Nama DO harus diisi')"
-                                    oninput="this.setCustomValidity('')" autofocus>
+                                @if ($tanggal->tipe == 'Frozen')
+                                    <input type="text" name="nama_tujuan" id="nama_tujuan" class="form-control">
+                                @else
+                                    <select name="nama_tujuan" id="nama_tujuan" class="form-control select2">
+                                        <option value="" disabled selected>Pilih tujuan...</option>
+                                        @foreach ($do as $do)
+                                            <option value="{{ $do->nama_do }}">{{ $do->nama_do }}</option>
+                                        @endforeach
+                                    </select>
+                                @endif
                                 <span class="help-block with-errors"></span>
                             </div>
                         </div>

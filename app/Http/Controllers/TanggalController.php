@@ -27,7 +27,7 @@ class TanggalController extends Controller
             })
 
             ->addColumn('user', function ($tanggal_kiriman) {
-                return $tanggal_kiriman->jenis . " - " . $tanggal_kiriman->user->name;
+                return $tanggal_kiriman->tipe . "  " . $tanggal_kiriman->jenis . " - " . $tanggal_kiriman->user->name;
             })
             ->addColumn('aksi', function ($tanggal_kiriman) {
 
@@ -69,12 +69,12 @@ class TanggalController extends Controller
                 }
 
                 return '
-        <div class="btn-group">
-            ' . $view . '
-            ' . $edit . '
-            ' . $delete . '
-        </div>
-    ';
+                            <div class="btn-group">
+                                ' . $view . '
+                                ' . $edit . '
+                                ' . $delete . '
+                            </div>
+                        ';
             })
 
             ->rawColumns(['aksi', 'tanggal'])
@@ -86,6 +86,7 @@ class TanggalController extends Controller
         $tanggal_kiriman = new TanggalKiriman();
         $tanggal_kiriman->tanggal = $request->tanggal;
         $tanggal_kiriman->jenis = $request->jenis;
+        $tanggal_kiriman->tipe = $request->tipe;
         $tanggal_kiriman->user_id = auth()->id();
         $tanggal_kiriman->save();
 
@@ -104,6 +105,7 @@ class TanggalController extends Controller
         $tanggal_kiriman = TanggalKiriman::find($id);
         $tanggal_kiriman->tanggal = $request->tanggal;
         $tanggal_kiriman->jenis = $request->jenis;
+        $tanggal_kiriman->tipe = $request->tipe;
         $tanggal_kiriman->update();
 
         return response()->json('Data berhasil diubah', 200);

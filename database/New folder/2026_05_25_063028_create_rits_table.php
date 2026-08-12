@@ -11,8 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('timbangans', function (Blueprint $table) {
-            $table->string('seri')->unique()->after('tujuan_produk_id');
+        Schema::create('rits', function (Blueprint $table) {
+            $table->id();
+
+            $table->foreignId('tanggal_byproduk_id')
+                ->constrained('tanggal_byproduks')
+                ->onDelete('cascade');
+
+            $table->string('nomor_rit');
+
+            $table->timestamps();
         });
     }
 
@@ -21,8 +29,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('timbangans', function (Blueprint $table) {
-            $table->dropColumn('seri');
-        });
+        Schema::dropIfExists('rits');
     }
 };

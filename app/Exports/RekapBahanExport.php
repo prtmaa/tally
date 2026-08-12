@@ -81,10 +81,13 @@ class RekapBahanExport implements FromCollection, WithEvents
 
                 $data = DB::table('timbangan_bahans')
                     ->join('bahans', 'bahans.id', '=', 'timbangan_bahans.bahan_id')
+                    ->leftJoin('bahan2s', 'bahan2s.id', '=', 'timbangan_bahans.bahan2_id')
                     ->where('tanggal_bahan_id', $this->tanggal_id)
                     ->select(
                         'timbangan_bahans.*',
-                        'bahans.kode'
+                        'bahans.kode',
+                        'bahan2s.kode as kode2',
+                        'bahan2s.nama as nama2'
                     )
                     ->orderBy('timbangan_bahans.id')
                     ->get();
@@ -160,7 +163,29 @@ class RekapBahanExport implements FromCollection, WithEvents
 
                         /*
                         =============================
-                        WARNA BERDASARKAN KODE
+                        SIMBOL BAHAN2 (ditempel via number format,
+                        nilai sel tetap angka asli sehingga SUM() tetap valid)
+                        =============================
+                        */
+
+                        $simbol = trim((string) ($t->kode2 ?? ''));
+
+                        if ($simbol !== '') {
+                            // escape tanda kutip ganda supaya tidak merusak format code
+                            $simbolAman = str_replace('"', '', $simbol);
+
+                            $sheet->getStyleByColumnAndRow($colKg, $row, $colKg, $row)
+                                ->getNumberFormat()
+                                ->setFormatCode('0.00"' . $simbolAman . '"');
+                        } else {
+                            $sheet->getStyleByColumnAndRow($colKg, $row, $colKg, $row)
+                                ->getNumberFormat()
+                                ->setFormatCode('0.00');
+                        }
+
+                        /*
+                        =============================
+                        WARNA BERDASARKAN KODE (bahan utama)
                         =============================
                         */
 
@@ -235,9 +260,10 @@ class RekapBahanExport implements FromCollection, WithEvents
                         ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER)
                         ->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER);
 
+                    // hanya format baris TOTAL, baris data sudah diformat per-baris di atas
                     $sheet->getStyleByColumnAndRow(
                         $colKg,
-                        $rowStart + 3,
+                        $rowStart + 13,
                         $colKg,
                         $rowStart + 13
                     )->getNumberFormat()
@@ -247,10 +273,10 @@ class RekapBahanExport implements FromCollection, WithEvents
                 }
 
                 /*
-=============================
-TOTAL KESELURUHAN
-=============================
-*/
+                =============================
+                TOTAL KESELURUHAN
+                =============================
+                */
 
                 $totalStartRow = $startRow + (($maxRowGroup + 1) * 15) + 1;
 
@@ -262,8 +288,8 @@ TOTAL KESELURUHAN
                     )->first();
 
                 /*
-TABLE TOTAL KESELURUHAN
-*/
+                TABLE TOTAL KESELURUHAN
+                */
 
                 $sheet->mergeCells("A$totalStartRow:B$totalStartRow");
                 $sheet->setCellValue("A$totalStartRow", 'TOTAL');
@@ -287,10 +313,10 @@ TABLE TOTAL KESELURUHAN
                 $sheet->setCellValue("D$rowTotal", $rekapTotal->berat);
 
                 /*
-=============================
-TOTAL PER BAHAN
-=============================
-*/
+                =============================
+                TOTAL PER BAHAN (DADA)
+                =============================
+                */
 
                 $rekapBahan = DB::table('timbangan_bahans')
                     ->join('bahans', 'bahans.id', '=', 'timbangan_bahans.bahan_id')
@@ -305,11 +331,11 @@ TOTAL PER BAHAN
                     ->get();
 
                 /*
-HEADER TOTAL BAHAN
-*/
+                HEADER TOTAL BAHAN DADA
+                */
 
                 $sheet->mergeCells("G$totalStartRow:J$totalStartRow");
-                $sheet->setCellValue("G$totalStartRow", 'TOTAL PER BAHAN');
+                $sheet->setCellValue("G$totalStartRow", 'TOTAL BAHAN DADA');
 
                 $sheet->getStyle("G$totalStartRow:J$totalStartRow")
                     ->getFont()->setBold(true);
@@ -363,8 +389,70 @@ HEADER TOTAL BAHAN
                 }
 
                 /*
-BORDER TOTAL
-*/
+                =============================
+                TOTAL PER BAHAN2 (PAHA) — tabel baru, di bawah Total Bahan Dada
+                =============================
+                */
+
+                $rekapBahan2 = DB::table('timbangan_bahans')
+                    ->join('bahan2s', 'bahan2s.id', '=', 'timbangan_bahans.bahan2_id')
+                    ->where('tanggal_bahan_id', $this->tanggal_id)
+                    ->select(
+                        'bahan2s.nama',
+                        'bahan2s.kode',
+                        DB::raw('SUM(timbangan_bahans.pcs) as pcs'),
+                        DB::raw('SUM(timbangan_bahans.berat) as berat')
+                    )
+                    ->groupBy('bahan2s.nama', 'bahan2s.kode')
+                    ->get();
+
+                // beri jarak 1 baris kosong dari tabel Total Bahan Dada
+                $totalStartRow2 = $rowBahan + 1;
+
+                $sheet->mergeCells("G$totalStartRow2:J$totalStartRow2");
+                $sheet->setCellValue("G$totalStartRow2", 'TOTAL BAHAN PAHA');
+
+                $sheet->getStyle("G$totalStartRow2:J$totalStartRow2")
+                    ->getFont()->setBold(true);
+
+                $sheet->getStyle("G$totalStartRow2:J$totalStartRow2")
+                    ->getAlignment()
+                    ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+
+                $sheet->setCellValue("G" . ($totalStartRow2 + 1), 'BAHAN');
+                $sheet->setCellValue("H" . ($totalStartRow2 + 1), 'PCS');
+                $sheet->mergeCells("I" . ($totalStartRow2 + 1) . ":J" . ($totalStartRow2 + 1));
+                $sheet->setCellValue("I" . ($totalStartRow2 + 1), 'KG');
+
+                $sheet->getStyle("G" . ($totalStartRow2 + 1) . ":J" . ($totalStartRow2 + 1))
+                    ->getFont()->setBold(true);
+
+                $rowBahan2 = $totalStartRow2 + 2;
+
+                foreach ($rekapBahan2 as $b2) {
+
+                    // tampilkan simbol di depan nama biar jelas penandanya
+                    $namaDenganSimbol = $b2->nama . ($b2->kode ? ' (' . $b2->kode . ')' : '');
+
+                    $sheet->setCellValue("G$rowBahan2", $namaDenganSimbol);
+                    $sheet->setCellValue("H$rowBahan2", $b2->pcs);
+
+                    $sheet->mergeCells("I$rowBahan2:J$rowBahan2");
+                    $sheet->setCellValue("I$rowBahan2", $b2->berat);
+
+                    $rowBahan2++;
+                }
+
+                // kalau tidak ada data bahan2 sama sekali, kasih 1 baris keterangan biar tabel tidak kosong tanpa border jelas
+                if ($rekapBahan2->isEmpty()) {
+                    $sheet->mergeCells("G$rowBahan2:J$rowBahan2");
+                    $sheet->setCellValue("G$rowBahan2", '-');
+                    $rowBahan2++;
+                }
+
+                /*
+                BORDER TOTAL
+                */
 
                 $sheet->getStyle("A$totalStartRow:E$rowTotal")
                     ->getBorders()
@@ -376,9 +464,14 @@ BORDER TOTAL
                     ->getAllBorders()
                     ->setBorderStyle(Border::BORDER_THIN);
 
+                $sheet->getStyle("G$totalStartRow2:J" . ($rowBahan2 - 1))
+                    ->getBorders()
+                    ->getAllBorders()
+                    ->setBorderStyle(Border::BORDER_THIN);
+
                 /*
-CENTER
-*/
+                CENTER
+                */
 
                 $sheet->getStyle("A$totalStartRow:E$rowTotal")
                     ->getAlignment()
@@ -390,11 +483,16 @@ CENTER
                     ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER)
                     ->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER);
 
+                $sheet->getStyle("G$totalStartRow2:J" . ($rowBahan2 - 1))
+                    ->getAlignment()
+                    ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER)
+                    ->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER);
+
                 /*
-=============================
-TTD
-=============================
-*/
+                =============================
+                TTD
+                =============================
+                */
 
                 $ttdRow = $totalStartRow;
 

@@ -11,8 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('tujuan_produks', function (Blueprint $table) {
-            $table->string('prod_date')->nullable()->after('produk_id');
+        Schema::create('byproduks', function (Blueprint $table) {
+            $table->id();
+
+            $table->string('nama');
+            $table->string('kode')->nullable();
+            $table->string('warna')->nullable();
+
+            $table->timestamps();
         });
     }
 
@@ -21,8 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('tujuan_produks', function (Blueprint $table) {
-            $table->dropColumn('prod_date');
-        });
+        Schema::dropIfExists('byproduks');
     }
 };

@@ -1,7 +1,7 @@
 @extends('layouts.master')
 
 @section('tittle')
-    {{ formatTanggalIndo($tanggal->tanggal) }}, Tally {{ $tanggal->jenis }}
+    {{ formatTanggalIndo($tanggal->tanggal) }}, Tally {{ $tanggal->tipe }} {{ $tanggal->jenis }}
 @endsection
 
 @section('breadcrumb')
@@ -10,8 +10,8 @@
     </li>
     <li class="breadcrumb-item"><a href="{{ url('/tally') }}">Data</a></li>
     <li class="breadcrumb-item active">
-        @if ($tanggal->jenis == 'Frozen')
-            Rak
+        @if ($tanggal->tipe == 'Frozen')
+            Frozen
         @else
             DO
         @endif
@@ -45,7 +45,7 @@
                                             <tr>
                                                 <th class="text-center" style="width:5%">No</th>
                                                 <th style="width:25%">
-                                                    @if ($tanggal->jenis == 'Frozen' || $tanggal->jenis == 'Frozen Tulang')
+                                                    @if ($tanggal->tipe == 'Frozen')
                                                         Frozen
                                                     @else
                                                         DO
@@ -192,7 +192,9 @@
 
                 $.get(url)
                     .done((response) => {
-                        $('#modal-form [name=nama_tujuan]').val(response.nama_tujuan);
+                        $('#modal-form [name=nama_tujuan]')
+                            .val(response.nama_tujuan)
+                            .trigger('change');
                         $('#modal-form [name=prod_date_1]').val(response.prod_date_1);
                         $('#modal-form [name=prod_date_2]').val(response.prod_date_2);
                         $('#modal-form [name=prod_date_3]').val(response.prod_date_3);
@@ -240,5 +242,9 @@
                     }
                 })
             }
+
+            $('.select2').select2({
+                width: '100%'
+            });
         </script>
     @endpush

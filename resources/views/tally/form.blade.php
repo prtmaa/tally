@@ -26,21 +26,33 @@
                                 <span class="help-block with-errors"></span>
                             </div>
                         </div>
-
+                        
                         <div class="form-group row">
-                            <label for="jenis" class="col-md-4 col-md-offset-1 control-label">Tally</label>
+                            <label for="tipe" class="col-md-4 col-md-offset-1 control-label">Tipe</label>
                             <div class="col-md-8">
-                                <select name="jenis" id="jenis" class="form-control select2bs4">
-                                    <option value="" disabled selected>Pilih tally...</option>
-                                    <option value="Fresh BSB">Fresh BSB</option>
-                                    <option value="Fresh Campuran">Fresh Campuran</option>
-                                    <option value="Fresh Tulang">Fresh Tulang</option>
-                                    <option value="Frozen Tulang">Frozen Tulang</option>
+                                <select name="tipe" id="tipe" class="form-control select2">
+                                    <option value="" disabled selected>Pilih tipe...</option>
+                                    <option value="Fresh">Fresh</option>
                                     <option value="Frozen">Frozen</option>
                                 </select>
                                 <span class="help-block with-errors"></span>
                             </div>
                         </div>
+
+                        <div class="form-group row">
+                            <label for="jenis" class="col-md-4 col-md-offset-1 control-label">Tally</label>
+                            <div class="col-md-8">
+                                <select name="jenis" id="jenis" class="form-control select2">
+                                    <option value="" disabled selected>Pilih tally...</option>
+                                    <option value="BSB">BSB</option>
+                                    <option value="Campuran">Campuran</option>
+                                    <option value="Tulang">Tulang</option>
+                                    <option value="Indofarm">Indofarm</option>
+                                </select>
+                                <span class="help-block with-errors"></span>
+                            </div>
+                        </div>
+
 
                     </div>
                     <div class="modal-footer">

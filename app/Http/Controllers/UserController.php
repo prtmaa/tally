@@ -58,6 +58,7 @@ class UserController extends Controller
         $user->name = $request->name;
         $user->email = $request->email;
         $user->username = $request->username;
+        $user->password = Hash::make($request->password);
         $user->role = $request->role;
         $user->update();
 

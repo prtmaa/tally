@@ -11,8 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('timbangans', function (Blueprint $table) {
-            $table->integer('rak')->nullable()->after('berat');
+        Schema::create('dos', function (Blueprint $table) {
+            $table->id();
+            $table->string('nama_do');
+            $table->timestamps();
         });
     }
 
@@ -21,8 +23,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('timbangans', function (Blueprint $table) {
-            $table->dropColumn('rak');
-        });
+        Schema::dropIfExists('dos');
     }
 };

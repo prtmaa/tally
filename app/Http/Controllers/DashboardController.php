@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\YieldTonase;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\DashboardExport;
 
 class DashboardController extends Controller
 {
@@ -27,7 +30,7 @@ class DashboardController extends Controller
             )
 
             // 🔥 DEFAULT 2 JENIS
-            ->whereIn('tanggal_kirimans.jenis', ['frozen', 'frozen tulang']);
+            ->whereIn('tanggal_kirimans.tipe', ['frozen']);
 
         // 🔥 FILTER TANGGAL
         if ($request->tanggal) {
@@ -56,7 +59,7 @@ class DashboardController extends Controller
                 DB::raw('SUM(timbangans.pcs) as total_pcs'),
                 DB::raw('SUM(timbangans.berat) as total_berat')
             )
-            ->whereIn('tanggal_kirimans.jenis', ['fresh bsb', 'fresh tulang', 'fresh campuran']);
+            ->whereIn('tanggal_kirimans.tipe', ['fresh']);
 
         if ($request->tanggal) {
             $rekap->whereDate('tanggal_kirimans.tanggal', $request->tanggal);
@@ -98,5 +101,113 @@ class DashboardController extends Controller
             ->of($rekap)
             ->addIndexColumn()
             ->make(true);
+    }
+
+    public function rekapSusut(Request $request)
+    {
+        $tanggal = $request->tanggal;
+
+        $bahan = DB::table('timbangan_bahans')
+            ->join('tanggal_bahans', 'timbangan_bahans.tanggal_bahan_id', '=', 'tanggal_bahans.id')
+            ->when($tanggal, fn($q) => $q->whereDate('tanggal_bahans.tanggal', $tanggal))
+            ->sum('timbangan_bahans.berat');
+
+        $fresh = DB::table('timbangans')
+            ->join('tujuan_produks', 'timbangans.tujuan_produk_id', '=', 'tujuan_produks.id')
+            ->join('tujuans', 'tujuan_produks.tujuan_id', '=', 'tujuans.id')
+            ->join('tanggal_kirimans', 'tujuans.tanggal_kiriman_id', '=', 'tanggal_kirimans.id')
+            ->whereIn('tanggal_kirimans.tipe', ['fresh'])
+            ->when($tanggal, fn($q) => $q->whereDate('tanggal_kirimans.tanggal', $tanggal))
+            ->sum('timbangans.berat');
+
+        $frozen = DB::table('timbangans')
+            ->join('tujuan_produks', 'timbangans.tujuan_produk_id', '=', 'tujuan_produks.id')
+            ->join('tujuans', 'tujuan_produks.tujuan_id', '=', 'tujuans.id')
+            ->join('tanggal_kirimans', 'tujuans.tanggal_kiriman_id', '=', 'tanggal_kirimans.id')
+            ->whereIn('tanggal_kirimans.tipe', [
+                'frozen'
+            ])
+            ->when($tanggal, fn($q) => $q->whereDate('tanggal_kirimans.tanggal', $tanggal))
+            ->sum('timbangans.berat');
+
+        $susut = $bahan - ($fresh + $frozen);
+
+        $persen = $bahan > 0
+            ? ($susut / $bahan) * 100
+            : 0;
+
+        return response()->json([
+            'bahan' => round($bahan, 2),
+            'fresh' => round($fresh, 2),
+            'frozen' => round($frozen, 2),
+            'susut' => round($susut, 2),
+            'persen' => round($persen, 2),
+        ]);
+    }
+
+    public function simpanYield(Request $request)
+    {
+        $request->validate([
+            'tanggal' => 'required',
+            'tonase' => 'required|numeric|min:0'
+        ]);
+
+        YieldTonase::updateOrCreate(
+            [
+                'tanggal' => $request->tanggal
+            ],
+            [
+                'tonase' => $request->tonase
+            ]
+        );
+
+        return response()->json([
+            'success' => true
+        ]);
+    }
+
+    public function rekapYield(Request $request)
+    {
+        $tanggal = $request->tanggal;
+
+        $tonase = YieldTonase::where(
+            'tanggal',
+            $tanggal
+        )->value('tonase') ?? 0;
+
+        $bahan = DB::table('timbangan_bahans')
+            ->join(
+                'tanggal_bahans',
+                'timbangan_bahans.tanggal_bahan_id',
+                '=',
+                'tanggal_bahans.id'
+            )
+            ->when(
+                $tanggal,
+                fn($q) =>
+                $q->whereDate(
+                    'tanggal_bahans.tanggal',
+                    $tanggal
+                )
+            )
+            ->sum('timbangan_bahans.berat');
+
+         $yield = $tonase > 0
+            ? ($bahan / $tonase) * 100
+            : 0;
+
+        return response()->json([
+            'tonase' => $tonase,
+            'bahan' => $bahan,
+            'yield' => $yield
+        ]);
+    }
+    
+        public function export(Request $request)
+    {
+        return Excel::download(
+            new DashboardExport($request->tanggal),
+            'Dashboard-' . $request->tanggal . '.xlsx'
+        );
     }
 }

@@ -7,6 +7,7 @@
 @section('info')
     <div class="mt-2">
         Tanggal : {{ formatTanggalIndo($tanggalBahan->tanggal) }}
+        {{-- </br>{{ $tanggalBahan->note }} --}}
     </div>
 @endsection
 
@@ -179,6 +180,12 @@
             /* biar center */
             display: block;
         }
+
+        .simbol-bahan2 {
+            font-weight: 700;
+            color: #dc3545;
+            margin-left: 2px;
+        }
     </style>
 
     <div class="container-fluid">
@@ -187,25 +194,48 @@
             <div class="card-header">
                 <div class="row">
 
-                    <div class="col-md-2">
+                    <div class="col-md-1">
                         <input type="number" class="form-control pcs" min="0" placeholder="PCS">
                     </div>
 
-                    <div class="col-md-2">
+                    <div class="col-md-1">
                         <input type="number" step="0.01" min="0" class="form-control berat" placeholder="Berat">
                     </div>
 
                     <div class="col-md-2">
-                        <button class="btn btn-primary btn-sm simpan">
-                            <i class="fa fa-save"></i> Simpan
-                        </button>
-
-                        <a href="{{ route('timbanganbahan.export', $tanggalBahan->id) }}" class="btn btn-success btn-sm">
-                            <i class="fa fa-file-excel"></i> Excel
-                        </a>
+                        <select class="form-control bahanid">
+                            @foreach ($bahans as $bahan)
+                                <option value="{{ $bahan->id }}">{{ $bahan->nama }} - {{ $bahan->kode }}</option>
+                            @endforeach
+                        </select>
                     </div>
 
-                    <div class="col-md-6 text-end">
+                    <div class="col-md-2">
+                        <select class="form-control bahan2id">
+                            @foreach ($bahan2s as $b2)
+                                <option value="{{ $b2->id }}">{{ $b2->nama }} - {{ $b2->kode }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="btn-group">
+                            <button class="btn btn-primary btn-sm simpan">
+                                <i class="fa fa-save"></i> Simpan
+                            </button>
+
+                            <button class="btn btn-info btn-sm" id="btnRekap" data-id="{{ $tanggalBahan->id }}">
+                                <i class="fa fa-clipboard-list"></i> Rekap
+                            </button>
+
+                            <a href="{{ route('timbanganbahan.export', $tanggalBahan->id) }}"
+                                class="btn btn-success btn-sm">
+                                <i class="fa fa-file-excel"></i> Excel
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 text-end">
                         <span class="badge bg-info">
                             Total Pcs : <span class="total-pcs">0</span>
                         </span>
@@ -224,6 +254,7 @@
         </div>
 
     </div>
+    @include('timbanganbahan.rekap')
 @endsection
 
 @push('js')
@@ -236,7 +267,7 @@
                 let html = '';
                 let totalPcs = 0;
                 let totalBerat = 0;
-                let chunkSize = 15;
+                let chunkSize = 10;
 
                 for (let i = 0; i < res.length; i += chunkSize) {
                     let chunk = res.slice(i, i + chunkSize);
@@ -247,44 +278,41 @@
                         totalPcs += parseInt(item.pcs) || 0;
                         totalBerat += parseFloat(item.berat) || 0;
 
-                        // ambil warna dari kode bahan
                         let warnaClass = item.bahan && item.bahan.kode ?
                             `tr-${item.bahan.kode}` :
                             '';
 
+                        // simbol teks dari bahan2 (misal * atau #)
+                        let simbol2 = (item.bahan2 && item.bahan2.kode) ?
+                            `<span class="simbol-bahan2" title="${item.bahan2.nama}">${item.bahan2.kode}</span>` :
+                            '';
+
                         rows += `
-                    <tr 
-                        class="${warnaClass}" 
-                        data-id="${item.id}"
-                        data-bahan-id="${item.bahan_id}"
-                    >
-
-                        <td>${item.urutan}</td>
-                        <td class="pcs">
-                            ${item.pcs ?? 0}
-                        </td>
-
-                        <td class="berat">
-                            ${parseFloat(item.berat ?? 0).toFixed(2)}
-                        </td>
-
-                        <td>
-                            <a href="javascript:void(0)" class="edit text-info">
-                                <i class="fa fa-pen"></i>
-                            </a>
-
-                            <a href="javascript:void(0)" class="hapus text-danger">
-                                <i class="fa fa-trash"></i>
-                            </a>
-                        </td>
-                    </tr>
-                `;
+                            <tr
+                                class="${warnaClass}"
+                                data-id="${item.id}"
+                                data-bahan-id="${item.bahan_id}"
+                                data-bahan2-id="${item.bahan2_id ?? ''}"
+                            >
+                                <td>${item.urutan}${simbol2}</td>
+                                <td class="pcs">${item.pcs ?? 0}</td>
+                                <td class="berat">${parseFloat(item.berat ?? 0).toFixed(2)}</td>
+                                <td>
+                                    <a href="javascript:void(0)" class="edit text-info">
+                                        <i class="fa fa-pen"></i>
+                                    </a>
+                                    <a href="javascript:void(0)" class="hapus text-danger">
+                                        <i class="fa fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        `;
                     });
 
                     html += `
                 <div class="produk-panel">
 
-                    <div class="card card-outline card-primary">
+                    <div class="card">
                         <div class="card-body">
 
                             <table class="table table-sm table-bordered mt-1">
@@ -320,112 +348,92 @@
         $(document).on('click', '.simpan', function() {
 
             let btn = $(this);
-
             if (btn.data('loading')) return;
             btn.data('loading', true);
 
             let pcs = $('.pcs').val();
             let berat = $('.berat').val();
+            let bahan_id = $('.bahanid').val();
+            let bahan2_id = $('.bahan2id').val(); // boleh kosong
 
-            if (pcs === '' || berat === '') {
+            if (pcs === '' || berat === '' || bahan_id === '') {
                 Swal.fire({
                     icon: 'info',
                     title: 'Error',
-                    text: 'PCS dan Berat wajib diisi',
+                    text: 'PCS, Berat, dan Bahan wajib diisi',
                     confirmButtonColor: '#3085d6',
                 });
-
                 btn.data('loading', false);
                 return;
             }
 
-            btn.prop('disabled', true)
-                .html('<i class="fa fa-spinner fa-spin"></i> Menyimpan...');
+            btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Menyimpan...');
 
             $.ajax({
                 url: '/timbangan-bahan',
                 method: 'POST',
-                timeout: 10000,
-
+                timeout: 30000,
                 data: {
                     _token: "{{ csrf_token() }}",
                     tanggal_bahan_id: tanggal_bahan_id,
                     pcs: pcs,
-                    berat: berat
+                    berat: berat,
+                    bahan_id: bahan_id,
+                    bahan2_id: bahan2_id
                 },
-
                 success: function() {
                     $('.berat').val('').focus();
-
                     loadData();
                 },
-
                 error: function(xhr, status) {
                     if (status === 'timeout') {
                         Swal.fire('Timeout', 'Koneksi lambat, coba lagi', 'warning');
                     } else {
-                        Swal.fire('Error', 'Gagal simpan data', 'error');
+                        Swal.fire('Error', 'Gagal simpan data', 'warning');
                     }
                 },
-
                 complete: function() {
-                    btn.prop('disabled', false)
-                        .html('<i class="fa fa-save"></i> Simpan');
-
+                    btn.prop('disabled', false).html('<i class="fa fa-save"></i> Simpan');
                     btn.data('loading', false);
                 }
             });
         });
 
         let bahanList = @json($bahans);
+        let bahan2List = @json($bahan2s);
 
         $(document).on('click', '.edit', function() {
 
             let tr = $(this).closest('tr');
             let id = tr.data('id');
             let bahan_id = tr.data('bahan-id');
+            let bahan2_id = tr.data('bahan2-id');
 
             let pcs = tr.find('.pcs').text().trim();
             let berat = tr.find('.berat').text().trim();
 
-            let bahanOption = '<option value="">Pilih Bahan</option>';
-
+            let bahanOption = '';
             bahanList.forEach(function(b) {
-
                 let selected = b.id == bahan_id ? 'selected' : '';
+                bahanOption += `<option value="${b.id}" ${selected}>${b.nama} - ${b.kode}</option>`;
+            });
 
-                bahanOption += `
-            <option value="${b.id}" ${selected}>
-                ${b.nama}
-            </option>
-        `;
+            let bahan2Option = '';
+            bahan2List.forEach(function(b) {
+                let selected2 = b.id == bahan2_id ? 'selected' : '';
+                bahan2Option += `<option value="${b.id}" ${selected2}>${b.nama} - ${b.kode}</option>`;
             });
 
             Swal.fire({
                 title: 'Edit Timbangan Bahan',
                 icon: 'info',
                 html: `
-                <div style="width:100%; padding:0 1em; box-sizing:border-box;">
-            <select id="edit_bahan" class="form-control mt-2 mb-2">
-                ${bahanOption}
-            </select>
+            <div style="width:100%; padding:0 1em; box-sizing:border-box;">
+                <select id="edit_bahan" class="form-control mt-2 mb-2">${bahanOption}</select>
+                <select id="edit_bahan2" class="form-control mb-2">${bahan2Option}</select>
 
-            <input
-                id="edit_pcs"
-                class="form-control"
-                type="number"
-                value="${pcs}"
-                placeholder="PCS"
-            >
-
-            <input
-                id="edit_berat"
-                class="form-control"
-                type="number"
-                step="0.01"
-                value="${berat}"
-                placeholder="Berat"
-            >
+                <input id="edit_pcs" class="form-control" type="number" value="${pcs}" placeholder="PCS">
+                <input id="edit_berat" class="form-control" type="number" step="0.01" value="${berat}" placeholder="Berat">
             </div>
         `,
                 showCancelButton: true,
@@ -441,30 +449,22 @@
                         data: {
                             _token: "{{ csrf_token() }}",
                             bahan_id: $('#edit_bahan').val(),
+                            bahan2_id: $('#edit_bahan2').val(),
                             pcs: $('#edit_pcs').val(),
                             berat: $('#edit_berat').val()
                         },
-
                         success: function(res) {
 
-                            tr.find('.pcs').text(res.data.pcs);
-
-                            tr.find('.berat').text(
-                                parseFloat(res.data.berat).toFixed(2)
-                            );
-
                             tr.attr('data-bahan-id', res.data.bahan_id);
+                            tr.attr('data-bahan2-id', res.data.bahan2_id ?? '');
 
-                            // hapus semua warna lama
                             tr.removeClass(
                                 'tr-merah tr-hijau tr-kuning tr-biru tr-ungu tr-abu tr-orange tr-coklat tr-putih'
                             );
-
-                            // pasang warna baru
                             let warnaBaru = res.kode ? res.kode.toLowerCase() : 'putih';
-
                             tr.addClass('tr-' + warnaBaru);
-                            loadData();
+
+                            loadData(); // simbol bahan2 ikut ter-refresh dari sini
 
                             Swal.fire({
                                 icon: 'success',
@@ -474,20 +474,16 @@
                                 showConfirmButton: false
                             });
                         },
-
                         error: function() {
                             Swal.fire({
-                                icon: 'error',
+                                icon: 'warning',
                                 title: 'Error',
                                 text: 'Gagal update data'
                             });
                         }
                     });
-
                 }
-
             });
-
         });
 
         $(document).on('click', '.hapus', function() {
@@ -530,6 +526,55 @@
 
         $(document).ready(function() {
             loadData();
+        });
+
+        $('#btnRekap').click(function() {
+
+            let id = $(this).data('id');
+
+            $.get('/timbanganbahan/rekap/' + id, function(res) {
+
+                // fungsi bantu supaya tidak duplikat kode untuk 2 tabel
+                function renderRekap(data, tbodySelector, totalPcsSelector, totalBeratSelector) {
+
+                    let html = '';
+                    let totalPcs = 0;
+                    let totalBerat = 0;
+
+                    data.forEach(function(item, i) {
+
+                        let pcs = item.total_pcs ?? 0;
+                        let berat = item.total_berat ?? 0;
+
+                        totalPcs += parseInt(pcs);
+                        totalBerat += parseFloat(berat);
+
+                        html += `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td>${item.nama}</td>
+                        <td>${pcs}</td>
+                        <td>${parseFloat(berat).toFixed(2)}</td>
+                    </tr>
+                `;
+                    });
+
+                    if (data.length === 0) {
+                        html = `<tr><td colspan="4" class="text-center">Tidak ada data</td></tr>`;
+                    }
+
+                    $(tbodySelector).html(html);
+                    $(totalPcsSelector).text(totalPcs);
+                    $(totalBeratSelector).text(totalBerat.toFixed(2));
+                }
+
+                renderRekap(res.dada, '#tableRekapDada', '#rekapTotalPcsDada', '#rekapTotalBeratDada');
+                renderRekap(res.paha, '#tableRekapPaha', '#rekapTotalPcsPaha', '#rekapTotalBeratPaha');
+
+                $('#modalRekap').modal('show');
+
+            });
+
         });
     </script>
 @endpush

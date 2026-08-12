@@ -15,7 +15,7 @@ class TanggalKiriman extends Model
     protected $table = 'tanggal_kirimans';
 
 
-    protected $fillable = ['tanggal', 'jenis', 'user_id'];
+    protected $fillable = ['tanggal', 'jenis', 'tipe', 'user_id'];
 
     public function tujuans()
     {

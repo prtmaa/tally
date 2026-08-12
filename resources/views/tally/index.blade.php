@@ -156,6 +156,7 @@
                 $('#modal-form .modal-title').text('Tambah Data');
 
                 $('#modal-form form')[0].reset();
+                $('.select2').val(null).trigger('change');
                 $('#modal-form form').attr('action', url);
                 $('#modal-form [name=_method]').val('post');
                 $('#modal-form [name=nama]').focus();
@@ -168,6 +169,7 @@
                 }).modal('show');
                 $('#modal-form .modal-title').text('Edit Data');
                 $('#modal-form form')[0].reset();
+                $('.select2').val(null).trigger('change');
                 $('#modal-form form').attr('action', url);
                 $('#modal-form [name=_method]').val('put');
                 $('#modal-form [name=nama]').focus();
@@ -175,7 +177,13 @@
                 $.get(url)
                     .done((response) => {
                         $('#modal-form [name=tanggal]').val(response.tanggal);
-                        $('#modal-form [name=jenis]').val(response.jenis);
+                        $('#modal-form [name=jenis]')
+                            .val(response.jenis)
+                            .trigger('change');
+
+                        $('#modal-form [name=tipe]')
+                            .val(response.tipe)
+                            .trigger('change');
                     })
                     .fail((errors) => {
                         Swal.fire({
@@ -230,6 +238,10 @@
                     instance.input.style.color = "#000";
                     instance.input.style.border = "1px solid #ced4da";
                 }
+            });
+
+            $('.select2').select2({
+                width: '100%'
             });
         </script>
     @endpush

@@ -36,8 +36,9 @@
                                         <thead>
                                             <tr>
                                                 <th style="width: 5px;">No</th>
-                                                <th style="width:40%;">Tanggal</th>
-                                                <th style="width:35%;">Tally</th>
+                                                <th style="width:25%;">Tanggal</th>
+                                                <th style="width:25%;">Keterangan</th>
+                                                <th style="width:25%;">Tally</th>
                                                 <th class="text-center" style="width:20%;">Aksi</th>
                                             </tr>
                                         </thead>
@@ -98,6 +99,9 @@
                             data: 'tanggal'
                         },
                         {
+                            data: 'note'
+                        },
+                        {
                             data: 'user'
                         },
                         {
@@ -105,13 +109,13 @@
                         }
                     ],
 
-                    // order: [
-                    //     [0, 'desc']
-                    // ],
+                    order: [
+                        [0, 'desc']
+                    ],
 
-                    // rowGroup: {
-                    //     dataSrc: 'tanggal'
-                    // }
+                    rowGroup: {
+                        dataSrc: 'tanggal'
+                    }
                 });
 
 
@@ -177,6 +181,7 @@
                 $.get(url)
                     .done((response) => {
                         $('#modal-form [name=tanggal]').val(response.tanggal);
+                        $('#modal-form [name=note]').val(response.note);
                     })
                     .fail((errors) => {
                         Swal.fire({

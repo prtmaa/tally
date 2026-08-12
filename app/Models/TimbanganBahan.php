@@ -10,6 +10,7 @@ class TimbanganBahan extends Model
     protected $fillable = [
         'tanggal_bahan_id',
         'bahan_id',
+        'bahan2_id',
         'pcs',
         'berat',
         'urutan',
@@ -23,5 +24,10 @@ class TimbanganBahan extends Model
     public function bahan()
     {
         return $this->belongsTo(Bahan::class);
+    }
+
+    public function bahan2()
+    {
+        return $this->belongsTo(Bahan2::class);
     }
 }

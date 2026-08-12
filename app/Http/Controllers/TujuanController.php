@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\TanggalKiriman;
 use App\Models\Tujuan;
+use App\Models\NamaDo;
 use Illuminate\Http\Request;
 
 class TujuanController extends Controller
@@ -11,8 +12,9 @@ class TujuanController extends Controller
     public function index($id)
     {
         $tanggal = TanggalKiriman::findOrFail($id);
+        $do = NamaDo::all();
 
-        return view('tujuan.index', compact('id', 'tanggal'));
+        return view('tujuan.index', compact('id', 'tanggal', 'do'));
     }
 
     public function data($id)

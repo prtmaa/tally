@@ -28,7 +28,13 @@
             font-size: 18px !important;
             color: #000 !important;
             line-height: 0.9;
-            text-align: center;
+        }
+
+        table td.tujuan-utama2 {
+            font-weight: 900 !important;
+            font-size: 13px !important;
+            color: #000 !important;
+            line-height: 0.9;
         }
 
         p {
@@ -80,7 +86,10 @@
                 <table>
                     <tr>
 
-                        <td colspan="2" class="tujuan-utama center">Rak {{ $rak ?? '-' }}</td>
+                        <td class="tujuan-utama2">Rak {{ $rak ?? '-' }}</td>
+                        <td class="tujuan-utama2" align="right">
+                            {{ $data->tujuan->nama_tujuan ?? '-' }}
+                        </td>
 
                     <tr>
                         <td>Prod. Date : {{ $data->prod_date ?? '-' }}</td>
@@ -104,27 +113,9 @@
                 <table>
 
                     @foreach ($items as $t)
-                        {{-- <tr>
-                            <td colspan="2" class="right"></td>
-                        </tr> --}}
-
-                        <tr>
-                            <td>{{ $t->urutan }}</td>
-                            <td align="right">Pcs : {{ $t->pcs }}</td>
-                        </tr>
-
-                        <tr>
-                            <td>{{ $t->seri }}</td>
-                            <td align="right">Berat : {{ number_format($t->berat, 2) }} Kg</td>
-                        </tr>
-
-                        <tr>
-                            <td colspan="2">
-                                <div class="line"></div>
-                            </td>
-                        </tr>
-
                         @php
+                            $pcs_list[] = $t->pcs;
+
                             $total_pcs += $t->pcs;
                             $total_berat += $t->berat;
                         @endphp
@@ -134,14 +125,15 @@
 
                 <table>
                     <tr>
-                        <td><b>Total PCS</b></td>
-                        <td align="right"><b>{{ $total_pcs }}</b></td>
+                        <td colspan="2">
+                            PCS : {{ implode(', ', $pcs_list) }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Total PCS : {{ $total_pcs }}</td>
+                        <td align="right">Total Berat : {{ number_format($total_berat, 2) }} Kg</td>
                     </tr>
 
-                    <tr>
-                        <td><b>Total Berat</b></td>
-                        <td align="right"><b>{{ number_format($total_berat, 2) }} Kg</b></td>
-                    </tr>
                 </table>
 
                 <div class="line"></div>

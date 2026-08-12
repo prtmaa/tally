@@ -1,7 +1,7 @@
 @extends('layouts.master')
 
 @section('tittle')
-    @if ($tujuan->tanggal->jenis == 'Frozen' || $tujuan->tanggal->jenis == 'Frozen Tulang')
+    @if ($tujuan->tanggal->tipe == 'Frozen')
     @else
         DO :
     @endif {{ $tujuan->nama_tujuan }}
@@ -18,8 +18,8 @@
     <li class="breadcrumb-item"> <a href="{{ url('/') }}">Dashboard</a></li>
     <li class="breadcrumb-item"><a href="{{ url('/tally') }}">Data</a></li>
     <li class="breadcrumb-item"><a href="{{ url('/tujuan/tanggal/' . $tujuan->tanggal_kiriman_id) }}">
-            @if ($tujuan->tanggal->jenis == 'Frozen' || $tujuan->tanggal->jenis == 'Frozen Tulang')
-                Rak
+            @if ($tujuan->tanggal->tipe == 'Frozen')
+                Frozen
             @else
                 DO
             @endif
@@ -236,6 +236,20 @@
             font-weight: 500;
         }
 
+        .produk-panel .card-body {
+            padding: 8px;
+        }
+
+        .produk-panel .form-control {
+            height: 30px;
+            font-size: 11px;
+        }
+
+        .produk-panel .btn-sm {
+            padding: 2px 8px;
+            font-size: 11px;
+        }
+
         .warna-container {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -290,8 +304,6 @@
         }
     </style>
 
-
-
     <div class="container-fluid">
 
         <div class="row">
@@ -304,21 +316,16 @@
                         <div class="card">
                             <div class="card-header">
                                 <div class="btn-group">
-                                    @if ($tujuan->isOwner())
-                                        <button class="btn btn-primary btn-sm" id="tambahProduk">
-                                            <i class="fa fa-plus-circle"></i> Tambah
-                                        </button>
-                                    @endif
+                                    <button class="btn btn-primary btn-sm" id="tambahProduk">
+                                        <i class="fa fa-plus-circle"></i> Tambah
+                                    </button>
 
                                     <button class="btn btn-info btn-sm" id="btnRekap">
                                         <i class="fa fa-clipboard-list"></i> Rekap
                                     </button>
 
                                     <a href="{{ route('timbangan.export', $tujuan->id) }}" class="btn btn-success btn-sm">
-
-                                        <i class="fa fa-file-excel"></i>
-                                        Excel
-
+                                        <i class="fa fa-file-excel"></i> Excel
                                     </a>
 
                                 </div>
@@ -343,11 +350,11 @@
             <div class="modal-content rounded-3 shadow">
 
                 <div class="modal-header">
-                    <h6 class="modal-title">Pilih Halaman</h6>
+                    <h6 class="modal-title">Pilih Rak</h6>
                 </div>
 
                 <div class="modal-body">
-                    <select id="rangeSelect" class="form-control"></select>
+                    <select id="rangeSelect" class="form-control select2"></select>
 
                     <small class="text-muted d-block mt-2" id="infoTotal"></small>
                 </div>
@@ -399,37 +406,49 @@
         function buatPanel(data) {
 
             return `
-            <div class="produk-panel" data-id="${data.id}">
+            <div class="produk-panel" data-id="${data.id}" data-plan="${data.plan}">
 
                 <div class="card card-outline card-primary">
                     <div class="card-body">
 
-                        <div class="d-flex justify-content-between mb-2">
-                            <h6>
-                                ${data.produk.nama_produk}${data.note ? ` (${data.note})` : ''}${data.prod_date ? ` - ${data.prod_date}` : ''}
+                       <div class="d-flex justify-content-between align-items-center mb-2">
+
+                        <div>
+                            <h6 class="mb-0">
+                                ${data.produk.nama_produk}
+                                ${data.note ? ` (${data.note})` : ''}
+                                ${data.prod_date ? ` - ${data.prod_date}` : ''}
                             </h6>
 
-                            <div>
-                                @if ($tujuan->isOwner())
-                                <a class="editProduk me-2 text-info" title="Edit">
-                                    <i class="fa fa-pen"></i>
-                                </a>
-
-                                <a class="hapusProduk text-danger" title="Hapus">
-                                    <i class="fa fa-trash"></i>
-                                </a>
-                                @endif
-
-                                <a href="javascript:void(0)" onclick="openPrintModal(${data.id})" class="ms-2 text-info">
-                                    <i class="fa fa-print"></i>
-                                </a>
-
-                            </div>
+                             @if ($tujuan->tanggal->tipe == 'Fresh')
+                            <small class="text-muted">
+                                Plan : ${data.plan ? new Intl.NumberFormat('id-ID').format(data.plan) : 0} Kg
+                            </small>
+                            @endif
                         </div>
 
-                        @if ($tujuan->isOwner())
-                    <div class="form-inline-box">
+                        <div>
+                            @if ($tujuan->isOwner())
+                            <a class="editProduk me-2 text-info" title="Edit">
+                                <i class="fa fa-pen"></i>
+                            </a>
 
+                            <a class="hapusProduk text-danger" title="Hapus">
+                                <i class="fa fa-trash"></i>
+                            </a>
+                            @endif
+
+                            <a href="javascript:void(0)" onclick="openPrintModal(${data.id})" class="ms-2 text-info">
+                                <i class="fa fa-print"></i>
+                            </a>
+
+                            </div>
+
+                        </div>
+                        
+                    <div class="form-inline-box">
+                    @if ($tujuan->isOwner())
+                    
                         <input type="number"
                             class="form-control pcs"
                             placeholder="PCS"
@@ -441,7 +460,7 @@
                             placeholder="Berat"
                             min="0">
 
-                        @if ($tujuan->tanggal->jenis == 'Frozen' || $tujuan->tanggal->jenis == 'Frozen Tulang')
+                        @if ($tujuan->tanggal->tipe == 'Frozen')
                             <input type="number"
                                 class="form-control rak"
                                 placeholder="Rak"
@@ -497,7 +516,7 @@
                             <th>PCS</th>
                             <th>Berat</th>
 
-                            @if ($tujuan->tanggal->jenis == 'Frozen' || $tujuan->tanggal->jenis == 'Frozen Tulang')
+                            @if ($tujuan->tanggal->tipe == 'Frozen')
                                 <th>Rak</th>
                             @endif
 
@@ -531,7 +550,7 @@
             <td class="pcs">${data.pcs ?? ''}</td>
             <td class="berat">${data.berat ?? ''}</td>
 
-            @if ($tujuan->tanggal->jenis == 'Frozen' || $tujuan->tanggal->jenis == 'Frozen Tulang')
+            @if ($tujuan->tanggal->tipe == 'Frozen')
                 <td class="rak">${data.rak ?? ''}</td>
             @endif
 
@@ -812,40 +831,57 @@
             });
 
             let html = `
-            <div class="produk-panel">
+                <div class="produk-panel">
 
-                <div class="card card-outline card-primary">
-                    <div class="card-body">
+                    <div class="card card-outline card-primary">
+                        <div class="card-body p-2">
 
-                        <div class='mb-2'>
-                            <select class="form-control pilihProduk select2">
-                                <option value="">Pilih Item</option>
-                                ${option}
-                            </select>
+                            <div class="mb-2">
+                                <select class="form-control form-control-sm pilihProduk select2">
+                                    <option value="">Pilih Item</option>
+                                    ${option}
+                                </select>
+                            </div>
+
+                            <div class="mb-2">
+                                <select class="form-control form-control-sm prodDate select2"
+                                    data-placeholder="Prod. Date">
+                                    ${prodDateOption}
+                                </select>
+                            </div>
+
+                            @if ($tujuan->tanggal->tipe == 'Frozen')
+                                <input type="hidden" class="form-control form-control-sm plan mb-2" value="">
+                            @else
+                                <input type="text" class="form-control form-control-sm plan mb-2"
+                                    placeholder="Plan">
+                            @endif
+
+                            <input type="text"
+                                class="form-control form-control-sm note mb-2"
+                                placeholder="Deskripsi (Opsional)">
+
+                            <button class="btn btn-primary btn-sm simpanProduk">
+                                <i class="fa fa-plus"></i> Tambah
+                            </button>
+
                         </div>
-
-                        <div class='mb-2'>
-                            <select class="form-control prodDate select2" data-placeholder="Prod. Date">
-                                ${prodDateOption}
-                            </select>
-                        </div>
-
-                        <input type="text" class="form-control note mb-2" placeholder="Deskripsi (Opsional)">
-
-                        <button class="btn btn-primary btn-sm simpanProduk">
-                            <i class="fa fa-plus"></i>
-                        </button>
-
                     </div>
-                </div>
 
-            </div>
+                </div>
             `;
 
             $('#containerProduk').append(html);
             initSelect2();
         });
 
+        $(document).on('input', '.plan', function() {
+            let value = $(this).val().replace(/\D/g, '');
+
+            $(this).val(
+                new Intl.NumberFormat('id-ID').format(value)
+            );
+        });
 
         $(document).ready(function() {
             $('.select2').select2({
@@ -865,6 +901,7 @@
             let produk_id = panel.find('.pilihProduk').val();
             let prod_date = panel.find('.prodDate').val();
             let note = panel.find('.note').val();
+            let plan = panel.find('.plan').val().replace(/\./g, '');
 
             btn.prop('disabled', true).text('Loading...');
 
@@ -873,7 +910,8 @@
                     tujuan_id: tujuan_id,
                     produk_id: produk_id,
                     prod_date: prod_date,
-                    note: note
+                    note: note,
+                    plan: plan
                 })
                 .done(function() {
                     loadData();
@@ -919,8 +957,7 @@
             $.ajax({
                 url: '/timbangan',
                 method: 'POST',
-                timeout: 10000, // 🔥 10 detik
-
+                timeout: 30000,
                 data: {
                     _token: "{{ csrf_token() }}",
                     tujuan_produk_id: tujuan_produk_id,
@@ -942,7 +979,7 @@
                     if (status === 'timeout') {
                         Swal.fire('Timeout', 'Koneksi lambat, coba lagi', 'warning');
                     } else {
-                        Swal.fire('Error', 'Gagal simpan data', 'error');
+                        Swal.fire('Error', 'Gagal simpan data', 'warning');
                     }
 
                 },
@@ -1026,6 +1063,12 @@
                     </select>
                 </div>
 
+                <div class="mb-2">
+                    <input id="edit_plan" class="form-control"
+                        placeholder="Plan"
+                        value="${new Intl.NumberFormat('id-ID').format(panel.data('plan') || 0)}">
+                </div>
+
                 <div>
                     <input id="edit_note" class="form-control" placeholder="  Deskripsi (Opsional)">
                 </div>
@@ -1041,7 +1084,8 @@
                     return {
                         produk_id: $('#edit_produk').val(),
                         prod_date: $('#edit_prod_date').val(),
-                        note: $('#edit_note').val()
+                        note: $('#edit_note').val(),
+                        plan: $('#edit_plan').val().replace(/\./g, '')
                     }
                 }
 
@@ -1058,7 +1102,8 @@
                             _token: "{{ csrf_token() }}",
                             produk_id: result.value.produk_id,
                             prod_date: result.value.prod_date,
-                            note: result.value.note
+                            note: result.value.note,
+                            plan: result.value.plan
                         },
 
                         success: function() {
@@ -1133,7 +1178,7 @@
                 <input id="edit_pcs" class="swal2-input" type="number" min="0" value="${pcs}" placeholder="PCS">
                 <input id="edit_berat" class="swal2-input" type="number" step="0.01" min="0" value="${berat}"
                     placeholder="Berat">
-                @if ($tujuan->tanggal->jenis == 'Frozen' || $tujuan->tanggal->jenis == 'Frozen Tulang')
+                @if ($tujuan->tanggal->tipe == 'Frozen')
                 <input id="edit_rak" class="swal2-input" type="number" min="0" value="${rak}" placeholder="Rak">
                 @else
                 @endif

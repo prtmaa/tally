@@ -1,6 +1,5 @@
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
 
-
     <!-- Sidebar -->
     <div class="sidebar">
 
@@ -29,7 +28,7 @@
 
                 <li class="nav-item">
                     <a href="{{ url('tanggalbahan') }}"
-                        class="nav-link {{ request()->is('tanggalbahan*') ? 'active' : '' }} text-light">
+                        class="nav-link {{ request()->is('tanggalbahan*') || request()->is('timbanganbahan*') ? 'active' : '' }} text-light">
                         <i class="nav-icon fas fa-balance-scale"></i>
                         <p>Bahan</p>
                     </a>
@@ -38,17 +37,34 @@
                 <!-- Item -->
                 <li class="nav-item">
                     <a href="{{ url('tally') }}"
-                        class="nav-link {{ request()->is('tally*') || request()->is('tujuan*') || request()->is('timbangan*') ? 'active' : '' }} text-light">
+                        class="nav-link {{ request()->is('tally*') || request()->is('tujuan*') || request()->is('timbangan/*') ? 'active' : '' }} text-light">
                         <i class="nav-icon fas fa-balance-scale"></i>
                         <p>Hasil</p>
                     </a>
                 </li>
 
+                <li class="nav-item">
+                    <a href="{{ url('tanggalbyproduk') }}"
+                        class="nav-link {{ request()->is('tanggalbyproduk*') || request()->is('rit*') || request()->is('timbanganbyproduk*') ? 'active' : '' }} text-light">
+                        <i class="nav-icon fas fa-balance-scale"></i>
+                        <p>By Produk</p>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{ url('pengiriman') }}"
+                        class="nav-link {{ request()->is('pengiriman*') ? 'active' : '' }} text-light">
+                        <i class="nav-icon fas fa-truck"></i>
+                        {{-- <i class="icon-Asset-1"></i> --}}
+                        <p>Pengiriman</p>
+                    </a>
+                </li>
+
                 <!-- Data -->
                 <li
-                    class="nav-item has-treeview {{ request()->is('produk*') || request()->is('user*') || request()->is('bahan*') ? 'menu-open' : '' }}">
+                    class="nav-item has-treeview {{ request()->is('produk*') || request()->is('user*') || request()->is('bahan*') || request()->is('byproduk*') || request()->is('do*') ? 'menu-open' : '' }}">
                     <a href="#"
-                        class="nav-link {{ request()->is('produk*') || request()->is('user*') || request()->is('bahan*') ? 'active' : '' }} text-light">
+                        class="nav-link {{ request()->is('produk*') || request()->is('user*') || request()->is('bahan*') || request()->is('byproduk*') || request()->is('do*') ? 'active' : '' }} text-light">
                         <i class="nav-icon fas fa-database"></i>
                         <p>Data <i class="fas fa-angle-left right"></i></p>
                     </a>
@@ -61,10 +77,24 @@
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a href="{{ url('do') }}"
+                                class="nav-link {{ request()->is('do*') ? 'active' : '' }} text-light">
+                                <i class="fas fa-truck nav-icon"></i>
+                                <p>DO</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a href="{{ url('bahan') }}"
                                 class="nav-link {{ request()->is('bahan*') ? 'active' : '' }} text-light">
                                 <i class="fas fa-tags nav-icon"></i>
                                 <p>Bahan</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url('byproduk') }}"
+                                class="nav-link {{ request()->is('byproduk*') ? 'active' : '' }} text-light">
+                                <i class="fas fa-tags nav-icon"></i>
+                                <p>By Product</p>
                             </a>
                         </li>
                         <li class="nav-item">
