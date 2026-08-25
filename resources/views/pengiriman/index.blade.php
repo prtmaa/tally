@@ -54,6 +54,15 @@
             padding: 8px 12px;
             font-weight: 600;
             font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .tujuan-header .badge {
+            font-size: 10px;
+            font-weight: 600;
         }
 
         .laporan-table {
@@ -160,14 +169,24 @@
                 <div class="grid-laporan">
 
                     @foreach ($data as $namaTujuan => $items)
+                        @php
+                            $isClosed = $items->every(function ($item) {
+                                return (bool) optional($item->tujuan)->close;
+                            });
+                        @endphp
+
                         <div class="tujuan-section">
 
                             <div class="tujuan-header">
-                                {{ $namaTujuan }}
+                                <span>{{ $namaTujuan }}</span>
+
+                                @if ($isClosed)
+                                    <span class="badge badge-sm bg-danger">CLOSED</span>
+                                @endif
                             </div>
 
                             <div class="table-wrapper">
-                               <table class="laporan-table">
+                                <table class="laporan-table">
 
                                     <thead>
                                         <tr>

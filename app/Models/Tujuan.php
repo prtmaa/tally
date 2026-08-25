@@ -13,12 +13,16 @@ class Tujuan extends Model
 
     protected $fillable = [
         'tanggal_kiriman_id',
-        'nama_tujuan',
         'prod_date_1',
         'prod_date_2',
         'prod_date_3',
+        'nama_tujuan',
+        'close',
     ];
 
+    protected $casts = [
+        'close' => 'boolean',
+    ];
     public function tanggal()
     {
         return $this->belongsTo(TanggalKiriman::class, 'tanggal_kiriman_id');

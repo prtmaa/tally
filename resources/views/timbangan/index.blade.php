@@ -5,6 +5,13 @@
     @else
         DO :
     @endif {{ $tujuan->nama_tujuan }}
+    @if ($tujuan->close)
+        @if ($tujuan->tanggal->tipe == 'Frozen')
+            <span class="badge bg-danger ms-1 text-sm"> <i class="fa fa-lock"></i></span>
+        @else
+            <span class="badge bg-danger ms-1 text-sm">CLOSED</span>
+        @endif
+    @endif
 @endsection
 @section('info')
     <div class="mt-2">
@@ -316,9 +323,11 @@
                         <div class="card">
                             <div class="card-header">
                                 <div class="btn-group">
-                                    <button class="btn btn-primary btn-sm" id="tambahProduk">
-                                        <i class="fa fa-plus-circle"></i> Tambah
-                                    </button>
+                                    @if ($tujuan->isOwner() && !$tujuan->close)
+                                        <button class="btn btn-primary btn-sm" id="tambahProduk">
+                                            <i class="fa fa-plus-circle"></i> Tambah
+                                        </button>
+                                    @endif
 
                                     <button class="btn btn-info btn-sm" id="btnRekap">
                                         <i class="fa fa-clipboard-list"></i> Rekap
@@ -327,6 +336,21 @@
                                     <a href="{{ route('timbangan.export', $tujuan->id) }}" class="btn btn-success btn-sm">
                                         <i class="fa fa-file-excel"></i> Excel
                                     </a>
+
+                                    @if ($tujuan->isOwner())
+                                        <button class="btn btn-sm {{ $tujuan->close ? 'btn-secondary' : 'btn-danger' }}"
+                                            id="btnToggleClose">
+                                            @if ($tujuan->close)
+                                                <i class="fa fa-lock-open"></i> Buka
+                                            @else
+                                                @if ($tujuan->tanggal->tipe == 'Frozen')
+                                                    <i class="fa fa-lock"></i> Kunci
+                                                @else
+                                                    <i class="fa fa-lock"></i> Close
+                                                @endif
+                                            @endif
+                                        </button>
+                                    @endif
 
                                 </div>
                             </div>
@@ -378,6 +402,7 @@
         let tujuan_id = {{ $tujuan->id }};
         let produkList = @json($produk);
         let prodDates = @json($prodDates);
+        let isClose = @json((bool) $tujuan->close);
 
         function loadData() {
 
@@ -428,7 +453,7 @@
                         </div>
 
                         <div>
-                            @if ($tujuan->isOwner())
+                            @if ($tujuan->isOwner() && !$tujuan->close)
                             <a class="editProduk me-2 text-info" title="Edit">
                                 <i class="fa fa-pen"></i>
                             </a>
@@ -447,7 +472,7 @@
                         </div>
                         
                     <div class="form-inline-box">
-                    @if ($tujuan->isOwner())
+                    @if ($tujuan->isOwner() && !$tujuan->close)
                     
                         <input type="number"
                             class="form-control pcs"
@@ -555,7 +580,7 @@
             @endif
 
             <td>
-                @if ($tujuan->isOwner())
+                @if ($tujuan->isOwner() && !$tujuan->close)
                     <a class="updateTimbangan text-info">
                         <i class="fa fa-pen"></i>
                     </a>
@@ -1308,6 +1333,50 @@
                 $('#rekapTotalBerat').text(totalBerat.toFixed(2));
 
                 $('#modalRekap').modal('show');
+
+            });
+
+        });
+
+        $(document).on('click', '#btnToggleClose', function() {
+
+            let btn = $(this);
+            let mauClose = !isClose;
+
+            Swal.fire({
+                title: mauClose ? 'Tutup Data?' : 'Buka kembali Data?',
+                text: mauClose ?
+                    'Setelah ditutup, semua input tidak bisa diubah lagi.' :
+                    'Data akan bisa diinput/diedit kembali.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: mauClose ? 'Ya, Tutup' : 'Ya, Buka',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+
+                if (result.isConfirmed) {
+
+                    btn.prop('disabled', true);
+
+                    $.ajax({
+                        url: '/tujuan/' + tujuan_id + '/close',
+                        type: 'PUT',
+                        data: {
+                            _token: "{{ csrf_token() }}",
+                            close: mauClose ? 1 : 0
+                        },
+                        success: function() {
+                            location.reload();
+                        },
+                        error: function() {
+                            Swal.fire('Error', 'Gagal mengubah status DO', 'warning');
+                            btn.prop('disabled', false);
+                        }
+                    });
+
+                }
 
             });
 

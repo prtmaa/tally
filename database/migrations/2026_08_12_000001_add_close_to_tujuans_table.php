@@ -8,15 +8,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('tanggal_kirimans', function (Blueprint $table) {
-            $table->string('jenis')->nullable()->after('tanggal');
+        Schema::table('tujuans', function (Blueprint $table) {
+            $table->boolean('close')->default(false)->after('nama_tujuan');
         });
     }
 
     public function down(): void
     {
-        Schema::table('tanggal_kirimans', function (Blueprint $table) {
-            $table->dropColumn('jenis');
+        Schema::table('tujuans', function (Blueprint $table) {
+            $table->dropColumn('close');
         });
     }
 };

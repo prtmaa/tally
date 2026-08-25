@@ -49,8 +49,8 @@ Route::middleware('auth')->group(function () {
         '/simpan-yield',
         [DashboardController::class, 'simpanYield']
     )->name('yield.simpan');
-    
-     Route::get('/dashboard/export', [DashboardController::class, 'export'])
+
+    Route::get('/dashboard/export', [DashboardController::class, 'export'])
         ->name('dashboard.export');
 
     Route::get('/produk/data', [ProdukController::class, 'data'])->name('produk.data');
@@ -64,6 +64,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/tujuan/tanggal/{id}', [TujuanController::class, 'index'])->name('tujuan.index');
     Route::get('/tujuan-data/{id}', [TujuanController::class, 'data'])->name('tujuan.data');
+    Route::put('/tujuan/{tujuan}/close', [TujuanController::class, 'toggleClose']);
     Route::resource('/tujuan', TujuanController::class)->except(['index']);
 
     // halaman timbangan per DO
@@ -105,8 +106,8 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/bahan/data', [BahanController::class, 'data'])->name('bahan.data');
     Route::resource('/bahan', BahanController::class);
-    
-     Route::get('/bahan2/data', [Bahan2Controller::class, 'data'])->name('bahan2.data');
+
+    Route::get('/bahan2/data', [Bahan2Controller::class, 'data'])->name('bahan2.data');
     Route::resource('/bahan2', Bahan2Controller::class)->except(['index']);
 
     Route::get('/tanggalbahan/data', [TanggalBahanController::class, 'data'])->name('tanggalbahan.data');

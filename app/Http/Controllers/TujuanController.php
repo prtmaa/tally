@@ -115,4 +115,13 @@ class TujuanController extends Controller
 
         return response()->json('Data berhasil dihapus', 200);
     }
+
+    public function toggleClose(Tujuan $tujuan)
+    {
+        $tujuan->update([
+            'close' => (bool) request('close'),
+        ]);
+
+        return response()->json(['close' => $tujuan->close]);
+    }
 }

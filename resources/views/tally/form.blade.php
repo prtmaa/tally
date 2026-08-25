@@ -26,7 +26,7 @@
                                 <span class="help-block with-errors"></span>
                             </div>
                         </div>
-                        
+
                         <div class="form-group row">
                             <label for="tipe" class="col-md-4 col-md-offset-1 control-label">Tipe</label>
                             <div class="col-md-8">
@@ -48,6 +48,7 @@
                                     <option value="Campuran">Campuran</option>
                                     <option value="Tulang">Tulang</option>
                                     <option value="Indofarm">Indofarm</option>
+                                    <option value="AU">AU</option>
                                 </select>
                                 <span class="help-block with-errors"></span>
                             </div>
