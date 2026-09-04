@@ -34,6 +34,26 @@ class RekapBahanExport implements FromCollection, WithEvents
                 $MAX_ROW = 10;
                 $MAX_BLOCK_PER_ROW = 9;
 
+                $data = DB::table('timbangan_bahans')
+                    ->join('bahans', 'bahans.id', '=', 'timbangan_bahans.bahan_id')
+                    ->leftJoin('bahan2s', 'bahan2s.id', '=', 'timbangan_bahans.bahan2_id')
+                    ->where('tanggal_bahan_id', $this->tanggal_id)
+                    ->select(
+                        'timbangan_bahans.*',
+                        'bahans.kode',
+                        'bahan2s.kode as kode2',
+                        'bahan2s.nama as nama2'
+                    )
+                    ->orderBy('timbangan_bahans.id')
+                    ->get();
+
+                $tanggalBahan = DB::table('tanggal_bahans')
+                    ->where('id', $this->tanggal_id)
+                    ->first();
+
+                $tanggalHeader = $tanggalBahan
+                    ? \Carbon\Carbon::parse($tanggalBahan->created_at)->format('d-m-Y')
+                    : date('d-m-Y');
                 /*
                 =============================
                 HEADER
@@ -49,7 +69,7 @@ class RekapBahanExport implements FromCollection, WithEvents
                 $sheet->getStyle('A4')->getAlignment()->setHorizontal('center');
 
                 $sheet->setCellValue('A5', 'Tanggal');
-                $sheet->setCellValue('C5', ': ' . date('d-m-Y'));
+                $sheet->setCellValue('C5', ': ' . $tanggalHeader);
 
                 $sheet->setCellValue('P5', 'FORM');
                 $sheet->setCellValue('Q5', ': TALLY BAHAN');
@@ -79,18 +99,6 @@ class RekapBahanExport implements FromCollection, WithEvents
                 =============================
                 */
 
-                $data = DB::table('timbangan_bahans')
-                    ->join('bahans', 'bahans.id', '=', 'timbangan_bahans.bahan_id')
-                    ->leftJoin('bahan2s', 'bahan2s.id', '=', 'timbangan_bahans.bahan2_id')
-                    ->where('tanggal_bahan_id', $this->tanggal_id)
-                    ->select(
-                        'timbangan_bahans.*',
-                        'bahans.kode',
-                        'bahan2s.kode as kode2',
-                        'bahan2s.nama as nama2'
-                    )
-                    ->orderBy('timbangan_bahans.id')
-                    ->get();
 
                 $chunks = $data->chunk($MAX_ROW);
 
