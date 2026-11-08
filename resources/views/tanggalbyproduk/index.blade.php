@@ -1,7 +1,7 @@
 @extends('layouts.master')
 
 @section('tittle')
-    Data Tally
+    Data Tally By Product
 @endsection
 
 @section('breadcrumb')

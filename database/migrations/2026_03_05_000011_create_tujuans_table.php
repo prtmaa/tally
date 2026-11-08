@@ -14,6 +14,7 @@ return new class extends Migration
             $table->string('prod_date_1')->nullable();
             $table->string('prod_date_2')->nullable();
             $table->string('prod_date_3', 45)->nullable();
+            $table->string('prod_date_4', 45)->nullable();
             $table->string('nama_tujuan')->nullable();
             $table->timestamps();
         });

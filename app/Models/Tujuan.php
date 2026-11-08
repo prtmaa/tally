@@ -16,6 +16,7 @@ class Tujuan extends Model
         'prod_date_1',
         'prod_date_2',
         'prod_date_3',
+        'prod_date_4',
         'nama_tujuan',
         'close',
     ];

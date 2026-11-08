@@ -17,6 +17,13 @@ use App\Http\Controllers\TujuanController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\PengirimanController;
 use App\Http\Controllers\NamaDoController;
+use App\Http\Controllers\IndBahanController;
+use App\Http\Controllers\IndHasilController;
+use App\Http\Controllers\IndSupplierController;
+use App\Http\Controllers\IndTanggalPartingController;
+use App\Http\Controllers\IndPartingController;
+use App\Http\Controllers\IndTimbanganPartingController;
+use App\Http\Controllers\IndMarinasiHasilController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -94,7 +101,7 @@ Route::middleware('auth')->group(function () {
 
         $rak = $data->timbangans
             ->pluck('rak')
-            ->filter() // buang null
+            ->filter()
             ->unique()
             ->sort()
             ->values();
@@ -172,6 +179,69 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/do/data', [NamaDoController::class, 'data'])->name('do.data');
     Route::resource('/do', NamaDoController::class);
+
+    //indofarm
+
+    Route::get('/indbahan/data', [IndBahanController::class, 'data'])->name('indbahan.data');
+    Route::resource('/indbahan', IndBahanController::class);
+
+    Route::get('/indhasil/data', [IndHasilController::class, 'data'])->name('indhasil.data');
+    Route::resource('/indhasil', IndHasilController::class);
+
+    Route::get('/indsupplier/data', [IndSupplierController::class, 'data'])->name('indsupplier.data');
+    Route::resource('/indsupplier', IndSupplierController::class);
+
+    Route::get('/tanggalparting/data', [IndTanggalPartingController::class, 'data'])->name('tanggalparting.data');
+    Route::resource('/tanggalparting', IndTanggalPartingController::class);
+
+    Route::get('/parting/tanggal/{id}', [IndPartingController::class, 'index'])->name('parting.index');
+    Route::get('/parting-data/{id}', [IndPartingController::class, 'data'])->name('parting.data');
+    Route::resource('/parting', IndPartingController::class)->except(['index']);
+
+    Route::get('/timbanganparting/{id}', [IndTimbanganPartingController::class, 'index'])->name('timbanganparting.index');
+    Route::get('/parting/rekap/{id}', [IndTimbanganPartingController::class, 'rekap']);
+    Route::get('/timbangan-parting/export/{parting}', [IndTimbanganPartingController::class, 'export'])
+    ->name('indparting.export');
+
+    // Bahan
+    Route::get('/parting-bahan/load/{parting}', [IndTimbanganPartingController::class, 'loadBahan']);
+    Route::post('/parting-bahan', [IndTimbanganPartingController::class, 'storeBahan'])->name('parting-bahan.store');
+    Route::put('/parting-bahan/{id}', [IndTimbanganPartingController::class, 'updateBahan']);
+    Route::delete('/parting-bahan/{id}', [IndTimbanganPartingController::class, 'destroyBahan']);
+
+    Route::post('/timbangan-parting-bahan', [IndTimbanganPartingController::class, 'storeTimbanganBahan']);
+    Route::put('/timbangan-parting-bahan/{id}', [IndTimbanganPartingController::class, 'updateTimbanganBahan']);
+    Route::delete('/timbangan-parting-bahan/{id}', [IndTimbanganPartingController::class, 'destroyTimbanganBahan']);
+
+    // Hasil
+    Route::get('/parting-hasil/load/{parting}', [IndTimbanganPartingController::class, 'loadHasil']);
+    Route::post('/parting-hasil', [IndTimbanganPartingController::class, 'storeHasil'])->name('parting-hasil.store');
+    Route::put('/parting-hasil/{id}', [IndTimbanganPartingController::class, 'updateHasil']);
+    Route::delete('/parting-hasil/{id}', [IndTimbanganPartingController::class, 'destroyHasil']);
+
+    Route::post('/timbangan-parting-hasil', [IndTimbanganPartingController::class, 'storeTimbanganHasil']);
+    Route::put('/timbangan-parting-hasil/{id}', [IndTimbanganPartingController::class, 'updateTimbanganHasil']);
+    Route::delete('/timbangan-parting-hasil/{id}', [IndTimbanganPartingController::class, 'destroyTimbanganHasil']);
+
+    Route::get('/marinasi/{id}', [IndMarinasiHasilController::class, 'index'])->name('marinasi.index');
+
+    Route::get('/marinasi/export/{parting}', [IndMarinasiHasilController::class, 'export'])
+    ->name('indmarinasi.export');
+
+    // Tahap 3: Bahan Marinasi — isi bumbu & air pada data Parting Hasil yang sudah ada
+    Route::get('/marinasi-bahan/load/{parting}', [IndMarinasiHasilController::class, 'loadBahanMarinasi']);
+    Route::put('/marinasi-bahan/timbangan/{id}', [IndMarinasiHasilController::class, 'updateBumbuAir']);
+
+    // Tahap 4: Hasil Marinasi — item + timbangan baru
+    Route::get('/marinasi-hasil/load/{parting}', [IndMarinasiHasilController::class, 'loadHasilMarinasi']);
+    Route::post('/marinasi-hasil', [IndMarinasiHasilController::class, 'storeHasilMarinasi']);
+    Route::put('/marinasi-hasil/{id}', [IndMarinasiHasilController::class, 'updateHasilMarinasi']);
+    Route::delete('/marinasi-hasil/{id}', [IndMarinasiHasilController::class, 'destroyHasilMarinasi']);
+
+    Route::post('/timbangan-marinasi-hasil', [IndMarinasiHasilController::class, 'storeTimbanganHasilMarinasi']);
+    Route::put('/timbangan-marinasi-hasil/{id}', [IndMarinasiHasilController::class, 'updateTimbanganHasilMarinasi']);
+    Route::delete('/timbangan-marinasi-hasil/{id}', [IndMarinasiHasilController::class, 'destroyTimbanganHasilMarinasi']);
+    Route::get('/marinasi/rekap/{id}', [IndMarinasiHasilController::class, 'rekap']);
 });
 
 require __DIR__ . '/auth.php';

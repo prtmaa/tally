@@ -84,6 +84,7 @@ class TujuanController extends Controller
         $tujuan->prod_date_1 = $request->prod_date_1;
         $tujuan->prod_date_2 = $request->prod_date_2;
         $tujuan->prod_date_3 = $request->prod_date_3;
+        $tujuan->prod_date_4 = $request->prod_date_4;
         $tujuan->save();
 
         return response()->json('Data berhasil disimpan', 200);
@@ -103,6 +104,7 @@ class TujuanController extends Controller
         $tujuan->prod_date_1 = $request->prod_date_1;
         $tujuan->prod_date_2 = $request->prod_date_2;
         $tujuan->prod_date_3 = $request->prod_date_3;
+        $tujuan->prod_date_4 = $request->prod_date_4;
         $tujuan->update();
 
         return response()->json('Data berhasil diubah', 200);

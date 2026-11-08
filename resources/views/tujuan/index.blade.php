@@ -51,9 +51,10 @@
                                                         DO
                                                     @endif
                                                 </th>
-                                                <th style="width:20%">Prod. Date 1</th>
-                                                <th style="width:20%">Prod. Date 2</th>
-                                                <th style="width:20%">Prod. Date 3</th>
+                                                <th style="width:15%">Prod. Date 1</th>
+                                                <th style="width:15%">Prod. Date 2</th>
+                                                <th style="width:15%">Prod. Date 3</th>
+                                                <th style="width:15%">Prod. Date 4</th>
                                                 <th class="text-center" style="width:15%">Aksi</th>
                                             </tr>
 
@@ -121,6 +122,9 @@
                         },
                         {
                             data: 'prod_date_3'
+                        },
+                        {
+                            data: 'prod_date_4'
                         },
                         {
                             data: 'aksi',
@@ -198,6 +202,7 @@
                         $('#modal-form [name=prod_date_1]').val(response.prod_date_1);
                         $('#modal-form [name=prod_date_2]').val(response.prod_date_2);
                         $('#modal-form [name=prod_date_3]').val(response.prod_date_3);
+                        $('#modal-form [name=prod_date_4]').val(response.prod_date_4);
                     })
                     .fail((errors) => {
                         Swal.fire({

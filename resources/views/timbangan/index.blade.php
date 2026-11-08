@@ -17,7 +17,7 @@
     <div class="mt-2">
         Tanggal : {{ formatTanggalIndo($tujuan->tanggal->tanggal) }}<br>
         Prod. Date : {{ $tujuan->prod_date_1 }}
-        {{ $tujuan->prod_date_2 ? ' , ' . $tujuan->prod_date_2 : '' }}{{ $tujuan->prod_date_3 ? ' , ' . $tujuan->prod_date_3 : '' }}
+        {{ $tujuan->prod_date_2 ? ' , ' . $tujuan->prod_date_2 : '' }}{{ $tujuan->prod_date_3 ? ' , ' . $tujuan->prod_date_3 : '' }}{{ $tujuan->prod_date_4 ? ' , ' . $tujuan->prod_date_4 : '' }}
     </div>
 @endsection
 

@@ -29,10 +29,8 @@ class DashboardController extends Controller
                 DB::raw('SUM(timbangans.berat) as total_berat')
             )
 
-            // 🔥 DEFAULT 2 JENIS
             ->whereIn('tanggal_kirimans.tipe', ['frozen']);
 
-        // 🔥 FILTER TANGGAL
         if ($request->tanggal) {
             $rekap->whereDate('tanggal_kirimans.tanggal', $request->tanggal);
         }
@@ -192,7 +190,7 @@ class DashboardController extends Controller
             )
             ->sum('timbangan_bahans.berat');
 
-         $yield = $tonase > 0
+        $yield = $tonase > 0
             ? ($bahan / $tonase) * 100
             : 0;
 
@@ -202,8 +200,8 @@ class DashboardController extends Controller
             'yield' => $yield
         ]);
     }
-    
-        public function export(Request $request)
+
+    public function export(Request $request)
     {
         return Excel::download(
             new DashboardExport($request->tanggal),

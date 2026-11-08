@@ -25,7 +25,8 @@ class TimbanganController extends Controller
         $prodDates = [
             $tujuan->prod_date_1,
             $tujuan->prod_date_2,
-            $tujuan->prod_date_3
+            $tujuan->prod_date_3,
+            $tujuan->prod_date_4
         ];
 
         return view('timbangan.index', compact('tujuan', 'produk', 'prodDates'));
@@ -194,12 +195,12 @@ class TimbanganController extends Controller
 
         $timbangans = $data->timbangans;
 
-        // 🔥 filter jika pilih rak tertentu
+        // filter jika pilih rak tertentu
         if ($rak) {
             $timbangans = $timbangans->where('rak', $rak);
         }
 
-        // 🔥 group berdasarkan rak
+        // group berdasarkan rak
         $groups = $timbangans->groupBy('rak');
 
         if ($groups->isEmpty()) {

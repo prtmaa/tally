@@ -40,7 +40,7 @@
         <!-- FILTER -->
         <div class="card shadow-sm">
             <div class="card-body py-3">
-                  <div class="d-flex justify-content-between align-items-end mb-3">
+                <div class="d-flex justify-content-between align-items-end mb-3">
 
                     <div style="width:250px">
                         <label class="mb-1">Tanggal Produksi</label>
@@ -468,16 +468,35 @@
         loadSusut();
 
 
-        setInterval(function() {
+        let pollInterval = null;
 
-            tableBahan.ajax.reload(null, false);
-            tableFrozen.ajax.reload(null, false);
-            tableFresh.ajax.reload(null, false);
+        function startPolling() {
+            if (pollInterval) return;
 
-            loadSusut();
-            loadYield();
+            pollInterval = setInterval(function() {
+                tableBahan.ajax.reload(null, false);
+                tableFrozen.ajax.reload(null, false);
+                tableFresh.ajax.reload(null, false);
+                loadSusut();
+                loadYield();
+            }, 1000); // 5 detik, bukan 1 detik
+        }
 
-        }, 1000);
+        function stopPolling() {
+            clearInterval(pollInterval);
+            pollInterval = null;
+        }
+
+        // pause polling kalau tab sedang tidak dilihat (hemat resource browser & server)
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                stopPolling();
+            } else {
+                startPolling();
+            }
+        });
+
+        startPolling();
 
         function loadYield() {
 
@@ -558,8 +577,8 @@
             });
 
         });
-        
-                $('#btnExport').click(function() {
+
+        $('#btnExport').click(function() {
 
             let tanggal = $('#tanggal').val();
 
