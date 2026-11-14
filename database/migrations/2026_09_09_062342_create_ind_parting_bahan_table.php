@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('ind_parting_bahan', function (Blueprint $table) {
             $table->id();
             $table->foreignId('ind_bahan_id')->constrained('ind_bahan')->cascadeOnDelete();
-            $table->foreignId('ind_supplier_id')->constrained('ind_supplier')->cascadeOnDelete();
+            $table->foreignId('ind_supplier_id')->constrained('ind_supplier')->cascadeOnDelete()->nullable();
             $table->foreignId('ind_parting_id')->constrained('ind_parting')->cascadeOnDelete();
             $table->timestamps();
         });

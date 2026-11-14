@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\IndHasil;
+use App\Models\IndItemMarinasi;
 use App\Models\IndMarinasiHasil;
 use App\Models\IndParting;
 use App\Models\IndPartingHasil;
@@ -18,7 +18,7 @@ class IndMarinasiHasilController extends Controller
     public function index($id)
     {
         $parting   = IndParting::findOrFail($id);
-        $hasilList = IndHasil::all();
+        $hasilList = IndItemMarinasi::orderBy('nama_hasil')->get();
 
         return view('indofarm.marinasi.index', compact('parting', 'hasilList'));
     }
@@ -72,9 +72,9 @@ class IndMarinasiHasilController extends Controller
 
     public function storeHasilMarinasi(Request $request)
     {
-        $data = IndMarinasiHasil::create([
-            'ind_parting_id' => $request->parting_id,
-            'ind_hasil_id'   => $request->ind_hasil_id,
+       $data = IndMarinasiHasil::create([
+            'ind_parting_id'       => $request->parting_id,
+            'ind_item_marinasi_id' => $request->ind_item_marinasi_id,
         ]);
 
         return response()->json([
@@ -88,7 +88,7 @@ class IndMarinasiHasilController extends Controller
         $data = IndMarinasiHasil::findOrFail($id);
 
         $data->update([
-            'ind_hasil_id' => $request->ind_hasil_id,
+            'ind_item_marinasi_id' => $request->ind_item_marinasi_id,
         ]);
 
         return response()->json(['status' => 'success']);
@@ -142,13 +142,11 @@ class IndMarinasiHasilController extends Controller
 
     public function rekap($id)
     {
-        // Bahan Marinasi: ambil dari ind_timbangan_parting_hasil (data sudah ada
-        // dari halaman Parting Hasil), sekarang termasuk bumbu & air.
         $bahanMarinasi = DB::table('ind_parting_hasil')
             ->join('ind_hasil', 'ind_hasil.id', '=', 'ind_parting_hasil.ind_hasil_id')
             ->leftJoin('ind_timbangan_parting_hasil', 'ind_timbangan_parting_hasil.parting_hasil_id', '=', 'ind_parting_hasil.id')
             ->where('ind_parting_hasil.ind_parting_id', $id)
-            ->where('ind_parting_hasil.is_reject', false)   // <-- tambah ini
+            ->where('ind_parting_hasil.is_reject', false)
             ->select(
                 'ind_hasil.nama_hasil',
                 DB::raw('SUM(ind_timbangan_parting_hasil.pcs) as total_pcs'),
@@ -162,21 +160,35 @@ class IndMarinasiHasilController extends Controller
 
         // Hasil Marinasi: timbangan baru di ind_marinasi_hasil
         $hasilMarinasi = DB::table('ind_marinasi_hasil')
-            ->join('ind_hasil', 'ind_hasil.id', '=', 'ind_marinasi_hasil.ind_hasil_id')
+            ->join('ind_item_marinasi', 'ind_item_marinasi.id', '=', 'ind_marinasi_hasil.ind_item_marinasi_id')
             ->leftJoin('ind_timbangan_marinasi_hasil', 'ind_timbangan_marinasi_hasil.marinasi_hasil_id', '=', 'ind_marinasi_hasil.id')
             ->where('ind_marinasi_hasil.ind_parting_id', $id)
             ->select(
-                'ind_hasil.nama_hasil',
+                'ind_item_marinasi.nama_hasil',
                 DB::raw('SUM(ind_timbangan_marinasi_hasil.pcs) as total_pcs'),
                 DB::raw('SUM(ind_timbangan_marinasi_hasil.berat) as total_berat')
             )
-            ->groupBy('ind_hasil.nama_hasil')
-            ->orderBy('ind_hasil.nama_hasil')
+            ->groupBy('ind_item_marinasi.nama_hasil')
+            ->orderBy('ind_item_marinasi.nama_hasil')
             ->get();
+
+        $totalBahan = [
+            'pcs'   => (int) $bahanMarinasi->sum('total_pcs'),
+            'berat' => (float) $bahanMarinasi->sum('total_berat'),
+            'bumbu' => (float) $bahanMarinasi->sum('total_bumbu'),
+            'air'   => (float) $bahanMarinasi->sum('total_air'),
+        ];
+
+        $totalHasil = [
+            'pcs'   => (int) $hasilMarinasi->sum('total_pcs'),
+            'berat' => (float) $hasilMarinasi->sum('total_berat'),
+        ];
 
         return response()->json([
             'bahan_marinasi' => $bahanMarinasi,
             'hasil_marinasi' => $hasilMarinasi,
+            'total_bahan'    => $totalBahan,
+            'total_hasil'    => $totalHasil,
         ]);
     }
 

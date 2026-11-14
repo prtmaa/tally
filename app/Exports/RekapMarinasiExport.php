@@ -83,7 +83,7 @@ class RekapMarinasiExport implements FromCollection, WithEvents
                 $sheet->getStyle('B1')->getFont()->setBold(true)->setSize(10);
 
                 $sheet->mergeCells('I3:K3');
-                $sheet->setCellValue('I3', ($parting->nama ?? ''));
+                $sheet->setCellValue('I3', ($parting->marinasi ?? ''));
                 $sheet->getStyle('I3')->getFont()->setBold(true);
                 $sheet->getStyle('I3')->getAlignment()->setHorizontal('center');
 
@@ -138,7 +138,7 @@ class RekapMarinasiExport implements FromCollection, WithEvents
                 $sheet->mergeCells("A{$s}:B" . ($s + 1));
                 $sheet->setCellValue("A{$s}", 'Nama Marinasi');
                 $sheet->mergeCells("C{$s}:F{$s}");
-                $sheet->setCellValue("C{$s}", $parting->nama);
+                $sheet->setCellValue("C{$s}", $parting->marinasi);
                 $h = $s + 1;
                 $sheet->setCellValue("C{$h}", 'Ekor');
                 $sheet->mergeCells("D{$h}:E{$h}");
@@ -162,7 +162,7 @@ class RekapMarinasiExport implements FromCollection, WithEvents
                 }
 
                 $sheet->setCellValue("A{$rBahan}", 'Bahan Baku');
-                $sheet->setCellValue("C{$rBahan}", $bahanPcs);
+        
                 $sheet->setCellValue("D{$rBahan}", $bahanBerat);
 
                 $sheet->setCellValue("A{$rHasil}", 'Hasil Produksi');
@@ -175,16 +175,14 @@ class RekapMarinasiExport implements FromCollection, WithEvents
                 $sheet->setCellValue("A{$rAir}", 'Air');
                 $sheet->setCellValue("D{$rAir}", $air);
 
-                // SUSUT = (bahan + bumbu + air) - hasil
+                // SUSUT = hasil produksi - bahan baku (plus kalau hasil lebih berat)
                 $sheet->setCellValue("A{$rSusut}", 'Susut');
-                $sheet->setCellValue("C{$rSusut}", "=C{$rBahan}-C{$rHasil}");
-                $sheet->setCellValue("D{$rSusut}", "=D{$rBahan}+D{$rBumbu}+D{$rAir}-D{$rHasil}");
+                $sheet->setCellValue("D{$rSusut}", "=D{$rHasil}-D{$rBahan}");
 
-                // % terhadap bahan baku
-                foreach ([$rBahan, $rHasil, $rBumbu, $rAir, $rSusut] as $r) {
+                // % terhadap bahan baku (bumbu & air dikosongkan)
+                foreach ([$rBahan, $rHasil, $rSusut] as $r) {
                     $sheet->setCellValue("F{$r}", "=IF(\$D{$rBahan}=0,0,D{$r}/\$D{$rBahan})");
                 }
-
                 $sheet->getStyle("A{$rBahan}:A{$rSusut}")->getFont()->setBold(true);
                 $sheet->getStyle("A{$rBahan}:F{$rSusut}")->getAlignment()
                     ->setHorizontal($center)->setVertical($middle);

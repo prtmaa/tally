@@ -84,6 +84,7 @@ class IndPartingController extends Controller
     {
         $parting = new IndParting();
         $parting->nama = $request->nama;
+        $parting->marinasi = $request->marinasi;
         $parting->prod_date = $request->prod_date;
         $parting->tanggal_parting_id = $request->tanggal_parting_id;
         $parting->save();
@@ -102,6 +103,7 @@ class IndPartingController extends Controller
     {
         $parting = IndParting::find($id);
         $parting->nama = $request->nama;
+        $parting->marinasi = $request->marinasi;
         $parting->prod_date = $request->prod_date;
         $parting->tanggal_parting_id = $request->tanggal_parting_id;
         $parting->update();

@@ -10,12 +10,12 @@ class IndMarinasiHasil extends Model
 
     protected $fillable = [
         'ind_parting_id',
-        'ind_hasil_id',
+        'ind_item_marinasi_id',
     ];
 
     public function hasil()
     {
-        return $this->belongsTo(IndHasil::class, 'ind_hasil_id');
+        return $this->belongsTo(IndItemMarinasi::class, 'ind_item_marinasi_id');
     }
 
     public function parting()

@@ -12,6 +12,7 @@ class IndParting extends Model
     protected $fillable = [
         'tanggal_parting_id',
         'nama',
+        'marinasi',
         'prod_date',
     ];
 

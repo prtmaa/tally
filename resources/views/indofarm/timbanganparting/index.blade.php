@@ -363,7 +363,9 @@
                 extraFields: [],
                 labels: {},
                 nama: function(item) {
-                    return item.bahan.nama_bahan + ' - ' + item.supplier.nama_supplier;
+                    return item.supplier ?
+                        item.bahan.nama_bahan + ' - ' + item.supplier.nama_supplier :
+                        item.bahan.nama_bahan;
                 }
             },
             hasil: {
@@ -797,7 +799,10 @@
                     <select id="edit_bahan" class="form-control">${optionBahan}</select>
                 </div>
                 <div class="mb-2">
-                    <select id="edit_supplier" class="form-control">${optionSupplier}</select>
+                    <select id="edit_supplier" class="form-control">
+                        <option value="">Tanpa Supplier</option>
+                        ${optionSupplier}
+                    </select>
                 </div>
                 `;
             } else {
@@ -840,7 +845,8 @@
                         };
                     }
                     return {
-                        ind_hasil_id: $('#edit_hasil').val()
+                        ind_hasil_id: $('#edit_hasil').val(),
+                        is_reject: $('#edit_reject').is(':checked') ? 1 : 0
                     };
                 }
 
@@ -991,34 +997,56 @@
 
         $('#btnRekap').click(function() {
             $.get('/parting/rekap/' + parting_id, function(res) {
+
+                // ===== BAHAN =====
                 let htmlBahan = '';
                 res.bahan.forEach(function(item, i) {
                     htmlBahan += `
-                    <tr>
-                        <td width="20">${i + 1}</td>
-                        <td>${item.nama_bahan}</td>
-                        <td>${item.nama_supplier}</td>
-                        <td>${item.total_pcs ?? 0}</td>
-                        <td>${parseFloat(item.total_berat ?? 0).toFixed(2)}</td>
-                    </tr>
-                    `;
+            <tr>
+                <td width="20">${i + 1}</td>
+                <td>${item.nama_bahan}</td>
+                <td>${item.nama_supplier ?? '-'}</td>
+                <td>${item.total_pcs ?? 0}</td>
+                <td>${parseFloat(item.total_berat ?? 0).toFixed(2)}</td>
+            </tr>
+            `;
                 });
+
+                htmlBahan += `
+                <tr class="font-weight-bold bg-light">
+                    <td colspan="3" class="text-right">TOTAL</td>
+                    <td>${res.total_bahan.pcs}</td>
+                    <td>${parseFloat(res.total_bahan.berat).toFixed(2)}</td>
+                </tr>
+                `;
                 $('#tableRekapBahan').html(htmlBahan);
 
+                // ===== HASIL =====
                 let htmlHasil = '';
                 res.hasil.forEach(function(item, i) {
                     htmlHasil += `
-                    <tr>
-                        <td width="20">${i + 1}</td>
-                        <td>${item.nama_hasil}</td>
-                        <td>${item.total_pcs ?? 0}</td>
-                        <td>${parseFloat(item.total_berat ?? 0).toFixed(2)}</td>
-                    </tr>
-                    `;
+            <tr>
+                <td width="20">${i + 1}</td>
+                <td>${item.nama_hasil}</td>
+                <td>${item.total_pcs ?? 0}</td>
+                <td>${parseFloat(item.total_berat ?? 0).toFixed(2)}</td>
+            </tr>
+            `;
                 });
+
+                htmlHasil += `
+        <tr class="font-weight-bold bg-light">
+            <td colspan="2" class="text-right">TOTAL</td>
+            <td>${res.total_hasil.pcs}</td>
+            <td>${parseFloat(res.total_hasil.berat).toFixed(2)}</td>
+        </tr>
+        `;
                 $('#tableRekapHasil').html(htmlHasil);
 
                 $('#modalRekap').modal('show');
+            }).fail(function(xhr) {
+                console.error(xhr.status, xhr.responseText);
+                Swal.fire('Error', 'Gagal memuat rekap (' + xhr.status + ')', 'warning');
             });
         });
     </script>

@@ -164,14 +164,21 @@
                             <a href="{{ url('indbahan') }}"
                                 class="nav-link {{ request()->is('indbahan*') ? 'active' : '' }} text-light">
                                 <i class="fas fa-tags nav-icon"></i>
-                                <p>Item</p>
+                                <p>Bahan Parting</p>
                             </a>
                         </li>
                         <li class="nav-item">
                             <a href="{{ url('indhasil') }}"
                                 class="nav-link {{ request()->is('indhasil*') ? 'active' : '' }} text-light">
                                 <i class="fas fa-box nav-icon"></i>
-                                <p>Hasil</p>
+                                <p>Hasil Parting</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url('inditemmarinasi') }}"
+                                class="nav-link {{ request()->is('indhasilmarinasi*') ? 'active' : '' }} text-light">
+                                <i class="fas fa-box nav-icon"></i>
+                                <p>Hasil Marinasi</p>
                             </a>
                         </li>
                         <li class="nav-item">

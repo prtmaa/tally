@@ -1,7 +1,7 @@
 @extends('layouts.master')
 
 @section('tittle')
-    Marinasi : {{ $parting->nama }}
+    Marinasi : {{ $parting->marinasi }}
 @endsection
 @section('info')
     <div class="mt-2">
@@ -160,14 +160,6 @@
             padding: 2px 4px !important;
             line-height: 1.2 !important;
         }
-
-        .salin-bawah {
-            color: #6c757d;
-        }
-
-        .salin-bawah:hover {
-            color: #007bff;
-        }
     </style>
 
     <div class="container-fluid">
@@ -316,9 +308,6 @@
                                 <button class="btn btn-primary btn-sm simpanBumbuAir">
                                     <i class="fa fa-save"></i>
                                 </button>
-                                <a class="salin-bawah ms-1" title="Salin ke baris bawah">
-                                    <i class="fa fa-arrow-down"></i>
-                                </a>
                             </td>
                         </tr>
                         `;
@@ -396,39 +385,6 @@
             });
         }
 
-        // ====== SALIN KE BAWAH (lintas tabel, langsung ikut simpan baris tujuan) ======
-        $(document).on('click', '.salin-bawah', function() {
-            let tr = $(this).closest('tr');
-            let panel = tr.closest('.produk-panel');
-
-            // ambil SEMUA baris dalam panel ini, lintas mini-table sekalipun,
-            // urut sesuai urutan tampil di halaman
-            let allRows = panel.find('tr[data-id]');
-            let currentIndex = allRows.index(tr);
-
-            if (currentIndex === -1 || currentIndex + 1 >= allRows.length) {
-                return; // sudah baris paling akhir di panel ini
-            }
-
-            let nextTr = allRows.eq(currentIndex + 1);
-
-            let bumbu = tr.find('.bumbu').val();
-            let air = tr.find('.air').val();
-
-            nextTr.find('.bumbu').val(bumbu);
-            nextTr.find('.air').val(air);
-
-            let nextBtn = nextTr.find('.simpanBumbuAir');
-            if (nextBtn.data('loading')) return;
-            nextBtn.data('loading', true);
-            nextBtn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i>');
-
-            simpanBarisBumbuAir(nextTr, function() {
-                nextBtn.prop('disabled', false).html('<i class="fa fa-save"></i>');
-                nextBtn.data('loading', false);
-            });
-        });
-
         // ====== KEYBOARD: Enter = simpan baris, Arrow Down = salin ke bawah ======
         $(document).on('keydown', '.bumbu, .air', function(e) {
             let tr = $(this).closest('tr');
@@ -466,7 +422,7 @@
                     <div class="card-body">
 
                         <div class="d-flex justify-content-between mb-2">
-                            <h6>${data.hasil.nama_hasil}</h6>
+                           <h6>${data.hasil.nama_hasil}</h6>
                             <div>
                                 <a class="editHasilMarinasi me-2 text-info" title="Edit">
                                     <i class="fa fa-pen"></i>
@@ -618,7 +574,7 @@
             $.post('/marinasi-hasil', {
                     _token: "{{ csrf_token() }}",
                     parting_id: parting_id,
-                    ind_hasil_id: ind_hasil_id
+                    ind_item_marinasi_id: ind_hasil_id
                 })
                 .done(function() {
                     loadHasilMarinasi();
@@ -718,7 +674,7 @@
                         type: 'PUT',
                         data: {
                             _token: "{{ csrf_token() }}",
-                            ind_hasil_id: result.value.ind_hasil_id
+                            ind_item_marinasi_id: result.value.ind_hasil_id
                         },
                         success: function() {
                             loadHasilMarinasi();
@@ -834,35 +790,58 @@
         $('#btnRekapMarinasi').click(function() {
             $.get('/marinasi/rekap/' + parting_id, function(res) {
 
+                // ===== BAHAN =====
                 let htmlBahan = '';
                 res.bahan_marinasi.forEach(function(item, i) {
                     htmlBahan += `
-                    <tr>
-                        <td>${i + 1}</td>
-                        <td>${item.nama_hasil}</td>
-                        <td>${item.total_pcs ?? 0}</td>
-                        <td>${parseFloat(item.total_berat ?? 0).toFixed(2)}</td>
-                        <td>${parseFloat(item.total_bumbu ?? 0).toFixed(2)}</td>
-                        <td>${parseFloat(item.total_air ?? 0).toFixed(2)}</td>
-                    </tr>
-                    `;
+            <tr>
+                <td>${i + 1}</td>
+                <td>${item.nama_hasil}</td>
+                <td>${item.total_pcs ?? 0}</td>
+                <td>${parseFloat(item.total_berat ?? 0).toFixed(2)}</td>
+                <td>${parseFloat(item.total_bumbu ?? 0).toFixed(2)}</td>
+                <td>${parseFloat(item.total_air ?? 0).toFixed(2)}</td>
+            </tr>
+            `;
                 });
+
+                htmlBahan += `
+        <tr class="font-weight-bold bg-light">
+            <td colspan="2" class="text-right">TOTAL</td>
+            <td>${res.total_bahan.pcs}</td>
+            <td>${parseFloat(res.total_bahan.berat).toFixed(2)}</td>
+            <td>${parseFloat(res.total_bahan.bumbu).toFixed(2)}</td>
+            <td>${parseFloat(res.total_bahan.air).toFixed(2)}</td>
+        </tr>
+        `;
                 $('#tableRekapBahanMarinasi').html(htmlBahan);
 
+                // ===== HASIL =====
                 let htmlHasil = '';
                 res.hasil_marinasi.forEach(function(item, i) {
                     htmlHasil += `
-                    <tr>
-                        <td>${i + 1}</td>
-                        <td>${item.nama_hasil}</td>
-                        <td>${item.total_pcs ?? 0}</td>
-                        <td>${parseFloat(item.total_berat ?? 0).toFixed(2)}</td>
-                    </tr>
-                    `;
+            <tr>
+                <td>${i + 1}</td>
+                <td>${item.nama_hasil}</td>
+                <td>${item.total_pcs ?? 0}</td>
+                <td>${parseFloat(item.total_berat ?? 0).toFixed(2)}</td>
+            </tr>
+            `;
                 });
+
+                htmlHasil += `
+        <tr class="font-weight-bold bg-light">
+            <td colspan="2" class="text-right">TOTAL</td>
+            <td>${res.total_hasil.pcs}</td>
+            <td>${parseFloat(res.total_hasil.berat).toFixed(2)}</td>
+        </tr>
+        `;
                 $('#tableRekapHasilMarinasi').html(htmlHasil);
 
                 $('#modalRekapMarinasi').modal('show');
+            }).fail(function(xhr) {
+                console.error(xhr.status, xhr.responseText);
+                Swal.fire('Error', 'Gagal memuat rekap (' + xhr.status + ')', 'warning');
             });
         });
     </script>

@@ -17,8 +17,13 @@
                 <div class="modal-body">
 
                     <div class="form-group">
-                        <label>Nama</label>
+                        <label>Nama Parting</label>
                         <input type="text" name="nama" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nama Marinasi</label>
+                        <input type="text" name="marinasi" class="form-control" required>
                     </div>
 
                     <div class="form-group">

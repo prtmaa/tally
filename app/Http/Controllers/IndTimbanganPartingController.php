@@ -48,7 +48,7 @@ class IndTimbanganPartingController extends Controller
         $data = IndPartingBahan::create([
             'ind_parting_id'  => $request->parting_id,
             'ind_bahan_id'    => $request->ind_bahan_id,
-            'ind_supplier_id' => $request->ind_supplier_id,
+            'ind_supplier_id' => $request->ind_supplier_id ?: null,
         ]);
 
         return response()->json([
@@ -63,7 +63,7 @@ class IndTimbanganPartingController extends Controller
 
         $data->update([
             'ind_bahan_id'    => $request->ind_bahan_id,
-            'ind_supplier_id' => $request->ind_supplier_id,
+            'ind_supplier_id' => $request->ind_supplier_id ?: null,
         ]);
 
         return response()->json(['status' => 'success']);
@@ -213,7 +213,7 @@ class IndTimbanganPartingController extends Controller
     {
         $bahan = DB::table('ind_parting_bahan')
             ->join('ind_bahan', 'ind_bahan.id', '=', 'ind_parting_bahan.ind_bahan_id')
-            ->join('ind_supplier', 'ind_supplier.id', '=', 'ind_parting_bahan.ind_supplier_id')
+            ->leftJoin('ind_supplier', 'ind_supplier.id', '=', 'ind_parting_bahan.ind_supplier_id') // <-- diubah
             ->leftJoin('ind_timbangan_parting_bahan', 'ind_timbangan_parting_bahan.parting_bahan_id', '=', 'ind_parting_bahan.id')
             ->where('ind_parting_bahan.ind_parting_id', $id)
             ->select(
@@ -239,9 +239,21 @@ class IndTimbanganPartingController extends Controller
             ->orderBy('ind_hasil.nama_hasil')
             ->get();
 
+       $totalBahan = [
+            'pcs'   => (int) $bahan->sum('total_pcs'),
+            'berat' => (float) $bahan->sum('total_berat'),
+        ];
+
+        $totalHasil = [
+            'pcs'   => (int) $hasil->sum('total_pcs'),
+            'berat' => (float) $hasil->sum('total_berat'),
+        ];
+
         return response()->json([
-            'bahan' => $bahan,
-            'hasil' => $hasil,
+            'bahan'       => $bahan,
+            'hasil'       => $hasil,
+            'total_bahan' => $totalBahan,
+            'total_hasil' => $totalHasil,
         ]);
     }
 

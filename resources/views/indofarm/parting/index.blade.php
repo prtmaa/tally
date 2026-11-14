@@ -41,13 +41,16 @@
                                         <thead>
                                             <tr>
                                                 <th class="text-center" style="width:5%">No</th>
-                                                <th class="text-center" style="width:40%">
-                                                    Nama
+                                                <th class="text-center" style="width:25%">
+                                                    Nama Parting
                                                 </th>
                                                 <th class="text-center" style="width:25%">
+                                                    Nama Marinasi
+                                                </th>
+                                                <th class="text-center" style="width:20%">
                                                     Prod Date
                                                 </th>
-                                                <th class="text-center" style="width:30%">Aksi</th>
+                                                <th class="text-center" style="width:25%">Aksi</th>
                                             </tr>
 
                                         </thead>
@@ -105,6 +108,9 @@
                         },
                         {
                             data: 'nama'
+                        },
+                        {
+                            data: 'marinasi'
                         },
                         {
                             data: 'prod_date'
@@ -182,6 +188,7 @@
                 $.get(url)
                     .done((response) => {
                         $('#modal-form [name=nama]').val(response.nama);
+                        $('#modal-form [name=marinasi]').val(response.marinasi);
                         $('#modal-form [name=prod_date]').val(response.prod_date);
                     })
                     .fail((errors) => {

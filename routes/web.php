@@ -19,12 +19,13 @@ use App\Http\Controllers\PengirimanController;
 use App\Http\Controllers\NamaDoController;
 use App\Http\Controllers\IndBahanController;
 use App\Http\Controllers\IndHasilController;
+use App\Http\Controllers\IndItemMarinasiController;
 use App\Http\Controllers\IndSupplierController;
 use App\Http\Controllers\IndTanggalPartingController;
 use App\Http\Controllers\IndPartingController;
 use App\Http\Controllers\IndTimbanganPartingController;
 use App\Http\Controllers\IndMarinasiHasilController;
-
+use App\Models\IndItemMarinasi;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -187,6 +188,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/indhasil/data', [IndHasilController::class, 'data'])->name('indhasil.data');
     Route::resource('/indhasil', IndHasilController::class);
+
+    Route::get('/inditemmarinasi/data', [IndItemMarinasiController::class, 'data'])->name('inditemmarinasi.data');
+    Route::resource('/inditemmarinasi', IndItemMarinasiController::class);
 
     Route::get('/indsupplier/data', [IndSupplierController::class, 'data'])->name('indsupplier.data');
     Route::resource('/indsupplier', IndSupplierController::class);
