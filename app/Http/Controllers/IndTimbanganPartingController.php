@@ -22,10 +22,9 @@ class IndTimbanganPartingController extends Controller
         $parting = IndParting::findOrFail($id);
 
         $bahanList    = IndBahan::all();
-        $supplierList = IndSupplier::all();
         $hasilList    = IndHasil::all();
 
-        return view('indofarm.timbanganparting.index', compact('parting', 'bahanList', 'supplierList', 'hasilList'));
+        return view('indofarm.timbanganparting.index', compact('parting', 'bahanList', 'hasilList'));
     }
 
     /*
@@ -36,7 +35,7 @@ class IndTimbanganPartingController extends Controller
 
     public function loadBahan(IndParting $parting)
     {
-        $data = IndPartingBahan::with(['bahan', 'supplier', 'timbangans'])
+        $data = IndPartingBahan::with(['bahan', 'timbangans'])
             ->where('ind_parting_id', $parting->id)
             ->get();
 
@@ -48,12 +47,12 @@ class IndTimbanganPartingController extends Controller
         $data = IndPartingBahan::create([
             'ind_parting_id'  => $request->parting_id,
             'ind_bahan_id'    => $request->ind_bahan_id,
-            'ind_supplier_id' => $request->ind_supplier_id ?: null,
+            'keterangan'     => $request->keterangan ?: null,
         ]);
 
         return response()->json([
             'status' => 'success',
-            'data'   => $data->load(['bahan', 'supplier']),
+            'data'   => $data->load(['bahan']),
         ]);
     }
 
@@ -63,7 +62,7 @@ class IndTimbanganPartingController extends Controller
 
         $data->update([
             'ind_bahan_id'    => $request->ind_bahan_id,
-            'ind_supplier_id' => $request->ind_supplier_id ?: null,
+            'keterangan'     => $request->keterangan ?: null,
         ]);
 
         return response()->json(['status' => 'success']);
@@ -211,18 +210,17 @@ class IndTimbanganPartingController extends Controller
 
     public function rekap($id)
     {
-        $bahan = DB::table('ind_parting_bahan')
+       $bahan = DB::table('ind_parting_bahan')
             ->join('ind_bahan', 'ind_bahan.id', '=', 'ind_parting_bahan.ind_bahan_id')
-            ->leftJoin('ind_supplier', 'ind_supplier.id', '=', 'ind_parting_bahan.ind_supplier_id') // <-- diubah
             ->leftJoin('ind_timbangan_parting_bahan', 'ind_timbangan_parting_bahan.parting_bahan_id', '=', 'ind_parting_bahan.id')
             ->where('ind_parting_bahan.ind_parting_id', $id)
             ->select(
                 'ind_bahan.nama_bahan',
-                'ind_supplier.nama_supplier',
+                'ind_parting_bahan.keterangan',
                 DB::raw('SUM(ind_timbangan_parting_bahan.pcs) as total_pcs'),
                 DB::raw('SUM(ind_timbangan_parting_bahan.berat) as total_berat')
             )
-            ->groupBy('ind_bahan.nama_bahan', 'ind_supplier.nama_supplier')
+            ->groupBy('ind_bahan.nama_bahan', 'ind_parting_bahan.keterangan')
             ->orderBy('ind_bahan.nama_bahan')
             ->get();
 
@@ -265,5 +263,16 @@ class IndTimbanganPartingController extends Controller
         new RekapPartingExport($parting->id),
         'PARTING_' . $parting->id . '_' . date('Ymd') . '.xlsx'
     );
+}
+
+public function updateKlorin(Request $request, $id)
+{
+    $parting = IndParting::findOrFail($id);
+
+    $parting->update([
+        'klorin' => $request->boolean('klorin'),
+    ]);
+
+    return response()->json(['status' => 'success']);
 }
 }

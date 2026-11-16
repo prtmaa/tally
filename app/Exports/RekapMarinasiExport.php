@@ -168,7 +168,7 @@ class RekapMarinasiExport implements FromCollection, WithEvents
                 $sheet->setCellValue("A{$rHasil}", 'Hasil Produksi');
                 $sheet->setCellValue("C{$rHasil}", $hasilPcs);
                 $sheet->setCellValue("D{$rHasil}", $hasilBerat);
-
+                $sheet->setCellValue("C{$rBahan}", $bahanPcs); 
                 $sheet->setCellValue("A{$rBumbu}", 'Pick Up Bumbu');
                 $sheet->setCellValue("D{$rBumbu}", $bumbu);
 
@@ -187,7 +187,8 @@ class RekapMarinasiExport implements FromCollection, WithEvents
                 $sheet->getStyle("A{$rBahan}:F{$rSusut}")->getAlignment()
                     ->setHorizontal($center)->setVertical($middle);
                 $sheet->getStyle("D{$rBahan}:E{$rSusut}")->getNumberFormat()->setFormatCode('#,##0.00');
-                $sheet->getStyle("F{$rBahan}:F{$rSusut}")->getNumberFormat()->setFormatCode('0.00%');
+                $sheet->getStyle("F{$rBahan}")->getNumberFormat()->setFormatCode('0%');
+                $sheet->getStyle("F{$rHasil}:F{$rSusut}")->getNumberFormat()->setFormatCode('0.00%');
 
                 $sheet->getStyle("A{$s}:F{$rSusut}")->getBorders()->getAllBorders()
                     ->setBorderStyle(Border::BORDER_THIN);
@@ -282,13 +283,10 @@ class RekapMarinasiExport implements FromCollection, WithEvents
         $blockW   = $withBumbuAir ? 4 : 2;
         $maxBlock = $withBumbuAir ? 4 : 9;
 
-        // Label section di P:Q, 1 baris di atas blok
         $labelRow = $startRow - 1;
-        $sheet->mergeCells("P{$labelRow}:Q{$labelRow}");
-        $sheet->setCellValue("P{$labelRow}", $label);
-        $sheet->getStyle("P{$labelRow}:Q{$labelRow}")->getFont()->setBold(true);
-        $sheet->getStyle("P{$labelRow}:Q{$labelRow}")->getAlignment()
-            ->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->mergeCells("A{$labelRow}:C{$labelRow}");
+        $sheet->setCellValue("A{$labelRow}", $label);
+        $sheet->getStyle("A{$labelRow}:C{$labelRow}")->getFont()->setBold(true);
 
         $L          = fn($col) => Coordinate::stringFromColumnIndex($col);
         $center     = Alignment::HORIZONTAL_CENTER;

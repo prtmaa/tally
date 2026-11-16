@@ -14,6 +14,11 @@ class IndParting extends Model
         'nama',
         'marinasi',
         'prod_date',
+        'klorin',
+    ];
+
+    protected $casts = [
+        'klorin' => 'boolean',
     ];
 
     public function tanggalParting()

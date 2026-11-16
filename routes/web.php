@@ -192,8 +192,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/inditemmarinasi/data', [IndItemMarinasiController::class, 'data'])->name('inditemmarinasi.data');
     Route::resource('/inditemmarinasi', IndItemMarinasiController::class);
 
-    Route::get('/indsupplier/data', [IndSupplierController::class, 'data'])->name('indsupplier.data');
-    Route::resource('/indsupplier', IndSupplierController::class);
 
     Route::get('/tanggalparting/data', [IndTanggalPartingController::class, 'data'])->name('tanggalparting.data');
     Route::resource('/tanggalparting', IndTanggalPartingController::class);
@@ -206,6 +204,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/parting/rekap/{id}', [IndTimbanganPartingController::class, 'rekap']);
     Route::get('/timbangan-parting/export/{parting}', [IndTimbanganPartingController::class, 'export'])
     ->name('indparting.export');
+
+    Route::put('/parting/{id}/klorin', [IndTimbanganPartingController::class, 'updateKlorin']);
 
     // Bahan
     Route::get('/parting-bahan/load/{parting}', [IndTimbanganPartingController::class, 'loadBahan']);

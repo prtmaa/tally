@@ -18,9 +18,9 @@ class RekapPartingExport implements FromCollection, WithEvents
 {
     protected $partingId;
 
-    const MAX_ROW   = 10; // baris data per blok
-    const MAX_BLOCK = 9;  // blok per baris
-    const BLOCK_H   = 15; // tinggi 1 baris blok
+    const MAX_ROW   = 10;
+    const MAX_BLOCK = 9; 
+    const BLOCK_H   = 15; 
 
     public function __construct($id)
     {
@@ -46,12 +46,12 @@ class RekapPartingExport implements FromCollection, WithEvents
                 =============================
                 */
 
-                $bahanItems = IndPartingBahan::with(['bahan', 'supplier', 'timbangans'])
+                $bahanItems = IndPartingBahan::with(['bahan', 'timbangans'])
                     ->where('ind_parting_id', $this->partingId)
                     ->get()
                     ->map(fn($b) => (object) [
                         'nama'      => $b->bahan->nama_bahan ?? '-',
-                        'sub'       => $b->supplier->nama_supplier ?? '',
+                        'sub'       => $b->keterangan ?? '',
                         'timbangan' => $b->timbangans->sortBy('urutan')->values(),
                     ]);
 
@@ -77,6 +77,15 @@ class RekapPartingExport implements FromCollection, WithEvents
                 $sheet->setCellValue('I3', ($parting->nama ?? ''));
                 $sheet->getStyle('I3')->getFont()->setBold(true);
                 $sheet->getStyle('I3')->getAlignment()->setHorizontal('center');
+
+                if ($parting->klorin) {
+                    $sheet->mergeCells('A3:E3');
+                    $sheet->setCellValue('A3', 'Treatment Klorin');
+                    $sheet->getStyle('A3:E3')->getFont()->setBold(true)->setSize(11);
+                    $sheet->getStyle('A3:E3')->getAlignment()
+                        ->setHorizontal(Alignment::HORIZONTAL_LEFT)
+                        ->setVertical(Alignment::VERTICAL_CENTER);
+                }
 
                 $sheet->mergeCells('A4:S4');
                 $sheet->setCellValue('A4', 'TALLY PARTING');
@@ -178,7 +187,8 @@ class RekapPartingExport implements FromCollection, WithEvents
                 $sheet->getStyle("A{$rBahan}:F{$rSusut}")->getAlignment()
                     ->setHorizontal($center)->setVertical($middle);
                 $sheet->getStyle("D{$rBahan}:E{$rSusut}")->getNumberFormat()->setFormatCode('#,##0.00');
-                $sheet->getStyle("F{$rBahan}:F{$rSusut}")->getNumberFormat()->setFormatCode('0.00%');
+                $sheet->getStyle("F{$rBahan}")->getNumberFormat()->setFormatCode('0%');
+                $sheet->getStyle("F{$rHasil}:F{$rSusut}")->getNumberFormat()->setFormatCode('0.00%');
 
                 $sheet->getStyle("A{$s}:F{$rSusut}")->getBorders()->getAllBorders()
                     ->setBorderStyle(Border::BORDER_THIN);
@@ -270,11 +280,9 @@ class RekapPartingExport implements FromCollection, WithEvents
     private function renderSection($sheet, int $startRow, string $label, $items): int
     {
         $labelRow = $startRow - 1;
-        $sheet->mergeCells("P{$labelRow}:Q{$labelRow}");
-        $sheet->setCellValue("P{$labelRow}", $label === 'BAHAN' ? 'Bahan Baku' : 'Hasil');
-        $sheet->getStyle("P{$labelRow}:Q{$labelRow}")->getFont()->setBold(true);
-        $sheet->getStyle("P{$labelRow}:Q{$labelRow}")->getAlignment()
-        ->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->mergeCells("A{$labelRow}:B{$labelRow}");
+        $sheet->setCellValue("A{$labelRow}", $label === 'BAHAN' ? 'Bahan Baku' : 'Hasil');
+        $sheet->getStyle("A{$labelRow}:B{$labelRow}")->getFont()->setBold(true);
 
         $baseRow    = $startRow;
         $blockIndex = 0;

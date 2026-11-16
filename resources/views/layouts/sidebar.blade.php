@@ -181,13 +181,6 @@
                                 <p>Hasil Marinasi</p>
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a href="{{ url('indsupplier') }}"
-                                class="nav-link {{ request()->is('indsupplier*') ? 'active' : '' }} text-light">
-                                <i class="fas fa-truck-loading nav-icon"></i>
-                                <p>Supplier</p>
-                            </a>
-                        </li>
                     </ul>
                 </li>
 

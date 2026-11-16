@@ -221,6 +221,103 @@
             padding: 2px 8px;
             font-size: 11px;
         }
+
+        /* ===== SWITCH KLORIN ===== */
+        .klorin-wrap {
+            position: relative;
+        }
+
+        .klorin-switch {
+            position: absolute;
+            top: 0;
+            right: 0;
+            z-index: 2;
+            height: 31px;
+            display: flex;
+            align-items: center;
+        }
+
+        .switch-klorin {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .switch-klorin input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .switch-klorin .slider {
+            position: relative;
+            flex-shrink: 0;
+            width: 64px;
+            height: 30px;
+            background: #adb5bd;
+            border-radius: 30px;
+            transition: background 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        /* bulatan geser */
+        .switch-klorin .slider::before {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+            transition: transform 0.25s ease;
+        }
+
+        /* teks status di dalam track */
+        .switch-klorin .slider::after {
+            position: absolute;
+            top: 50%;
+            right: 8px;
+            transform: translateY(-50%);
+            font-size: 10px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        /* kondisi ON */
+        .switch-klorin input:checked+.slider {
+            background: #28a745;
+        }
+
+        .switch-klorin input:checked+.slider::before {
+            transform: translateX(34px);
+        }
+
+        .switch-klorin input:checked+.slider::after {
+            right: auto;
+            left: 12px;
+        }
+
+        /* fokus keyboard */
+        .switch-klorin input:focus-visible+.slider {
+            box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.35);
+        }
+
+        /* nonaktif (bukan owner / sedang menyimpan) */
+        .switch-klorin input:disabled+.slider {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .switch-klorin .switch-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #2c2c2c;
+        }
     </style>
 
     <div class="container-fluid">
@@ -265,34 +362,47 @@
                     </div>
 
                     <div class="card-body">
-                        <div class="tab-content">
 
-                            {{-- TAB BAHAN --}}
-                            <div class="tab-pane fade show active" id="tabBahan">
-                                <div class="btn-group mb-2">
-                                    @if ($parting->isOwner())
-                                        <button class="btn btn-primary btn-sm" id="tambahBahan">
-                                            <i class="fa fa-plus-circle"></i> Tambah Bahan
-                                        </button>
-                                    @endif
-                                </div>
+                        <div class="klorin-wrap">
 
-                                <div id="containerBahan" class="produk-scroll"></div>
+                            <div class="klorin-switch">
+                                <label class="switch-klorin">
+                                    <input type="checkbox" id="chkKlorin" {{ $parting->klorin ? 'checked' : '' }}
+                                        {{ $parting->isOwner() ? '' : 'disabled' }}>
+                                    <span class="slider"></span>
+                                    <span class="switch-label">Klorin</span>
+                                </label>
                             </div>
 
-                            {{-- TAB HASIL --}}
-                            <div class="tab-pane fade" id="tabHasil">
-                                <div class="btn-group mb-2">
-                                    @if ($parting->isOwner())
-                                        <button class="btn btn-primary btn-sm" id="tambahHasil">
-                                            <i class="fa fa-plus-circle"></i> Tambah Hasil
-                                        </button>
-                                    @endif
+                            <div class="tab-content">
+
+                                {{-- TAB BAHAN --}}
+                                <div class="tab-pane fade show active" id="tabBahan">
+                                    <div class="btn-group mb-2">
+                                        @if ($parting->isOwner())
+                                            <button class="btn btn-primary btn-sm" id="tambahBahan">
+                                                <i class="fa fa-plus-circle"></i> Tambah Bahan
+                                            </button>
+                                        @endif
+                                    </div>
+
+                                    <div id="containerBahan" class="produk-scroll"></div>
                                 </div>
 
-                                <div id="containerHasil" class="produk-scroll"></div>
-                            </div>
+                                {{-- TAB HASIL --}}
+                                <div class="tab-pane fade" id="tabHasil">
+                                    <div class="btn-group mb-2">
+                                        @if ($parting->isOwner())
+                                            <button class="btn btn-primary btn-sm" id="tambahHasil">
+                                                <i class="fa fa-plus-circle"></i> Tambah Hasil
+                                            </button>
+                                        @endif
+                                    </div>
 
+                                    <div id="containerHasil" class="produk-scroll"></div>
+                                </div>
+
+                            </div>
                         </div>
                     </div>
 
@@ -317,7 +427,7 @@
                             <tr>
                                 <th>No</th>
                                 <th>Bahan</th>
-                                <th>Supplier</th>
+                                <th>Keterangan</th>
                                 <th>PCS</th>
                                 <th>Berat</th>
                             </tr>
@@ -347,8 +457,11 @@
     <script>
         let parting_id = {{ $parting->id }};
         let bahanList = @json($bahanList);
-        let supplierList = @json($supplierList);
         let hasilList = @json($hasilList);
+
+        function esc(s) {
+            return $('<div>').text(s ?? '').html();
+        }
 
         // Konfigurasi per tipe supaya logic load/simpan/edit/hapus bisa dipakai bersama
         // untuk 'bahan' maupun 'hasil', tanpa menulis 2x semuanya dari nol.
@@ -363,9 +476,9 @@
                 extraFields: [],
                 labels: {},
                 nama: function(item) {
-                    return item.supplier ?
-                        item.bahan.nama_bahan + ' - ' + item.supplier.nama_supplier :
-                        item.bahan.nama_bahan;
+                    return item.keterangan ?
+                        esc(item.bahan.nama_bahan) + ' - ' + esc(item.keterangan) :
+                        esc(item.bahan.nama_bahan);
                 }
             },
             hasil: {
@@ -422,7 +535,8 @@
 
             return `
             <div class="produk-panel" data-id="${data.id}" data-tipe="${tipe}"
-            data-reject="${data.is_reject ? 1 : 0}" data-hasil="${data.ind_hasil_id ?? ''}">
+            data-reject="${data.is_reject ? 1 : 0}" data-hasil="${data.ind_hasil_id ?? ''}"
+            data-bahan="${data.ind_bahan_id ?? ''}" data-keterangan="${esc(data.keterangan)}">
                 <div class="card card-outline card-primary">
                     <div class="card-body">
 
@@ -601,9 +715,6 @@
             let optionBahan = '';
             bahanList.forEach(b => optionBahan += `<option value="${b.id}">${b.nama_bahan}</option>`);
 
-            let optionSupplier = '';
-            supplierList.forEach(s => optionSupplier += `<option value="${s.id}">${s.nama_supplier}</option>`);
-
             let html = `
             <div class="produk-panel" data-tipe="bahan">
                 <div class="card card-outline card-primary">
@@ -615,10 +726,7 @@
                             </select>
                         </div>
                         <div class="mb-2">
-                            <select class="form-control pilihSupplier select2">
-                                <option value="">Pilih Supplier</option>
-                                ${optionSupplier}
-                            </select>
+                            <input type="text" class="form-control keterangan" placeholder="Keterangan (opsional)" maxlength="255" style="width:100%!important">
                         </div>
                         <button class="btn btn-primary btn-sm simpanItem">
                             <i class="fa fa-plus"></i>
@@ -679,7 +787,7 @@
 
             if (tipe === 'bahan') {
                 payload.ind_bahan_id = panel.find('.pilihBahan').val();
-                payload.ind_supplier_id = panel.find('.pilihSupplier').val();
+                payload.keterangan = panel.find('.keterangan').val();
             } else {
                 payload.ind_hasil_id = panel.find('.pilihHasil').val();
                 payload.is_reject = panel.find('.isReject').is(':checked') ? 1 : 0;
@@ -791,18 +899,13 @@
             if (tipe === 'bahan') {
                 let optionBahan = '';
                 bahanList.forEach(b => optionBahan += `<option value="${b.id}">${b.nama_bahan}</option>`);
-                let optionSupplier = '';
-                supplierList.forEach(s => optionSupplier += `<option value="${s.id}">${s.nama_supplier}</option>`);
 
                 html = `
                 <div class="mb-2">
                     <select id="edit_bahan" class="form-control">${optionBahan}</select>
                 </div>
                 <div class="mb-2">
-                    <select id="edit_supplier" class="form-control">
-                        <option value="">Tanpa Supplier</option>
-                        ${optionSupplier}
-                    </select>
+                    <input type="text" id="edit_keterangan" class="form-control" placeholder="Keterangan (opsional)" maxlength="255">
                 </div>
                 `;
             } else {
@@ -834,6 +937,9 @@
                 didOpen: () => {
                     if (tipe === 'hasil') {
                         $('#edit_hasil').val(panel.data('hasil'));
+                    } else {
+                        $('#edit_bahan').val(panel.data('bahan'));
+                        $('#edit_keterangan').val(panel.attr('data-keterangan'));
                     }
                 },
 
@@ -841,7 +947,7 @@
                     if (tipe === 'bahan') {
                         return {
                             ind_bahan_id: $('#edit_bahan').val(),
-                            ind_supplier_id: $('#edit_supplier').val()
+                            keterangan: $('#edit_keterangan').val()
                         };
                     }
                     return {
@@ -1005,7 +1111,7 @@
             <tr>
                 <td width="20">${i + 1}</td>
                 <td>${item.nama_bahan}</td>
-                <td>${item.nama_supplier ?? '-'}</td>
+                <td>${esc(item.keterangan) || '-'}</td>
                 <td>${item.total_pcs ?? 0}</td>
                 <td>${parseFloat(item.total_berat ?? 0).toFixed(2)}</td>
             </tr>
@@ -1047,6 +1153,38 @@
             }).fail(function(xhr) {
                 console.error(xhr.status, xhr.responseText);
                 Swal.fire('Error', 'Gagal memuat rekap (' + xhr.status + ')', 'warning');
+            });
+        });
+
+        // ===== KLORIN =====
+        $('#chkKlorin').on('change', function() {
+            let chk = $(this);
+            let nilai = chk.is(':checked') ? 1 : 0;
+
+            chk.prop('disabled', true);
+
+            $.ajax({
+                url: '/parting/' + parting_id + '/klorin',
+                type: 'PUT',
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    klorin: nilai
+                },
+                success: function() {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Klorin: ' + (nilai ? 'Ya' : 'Tidak'),
+                        showConfirmButton: false,
+                        timer: 800
+                    });
+                },
+                error: function() {
+                    chk.prop('checked', !nilai); // kembalikan kalau gagal
+                    Swal.fire('Error', 'Gagal menyimpan klorin', 'warning');
+                },
+                complete: function() {
+                    chk.prop('disabled', false);
+                }
             });
         });
     </script>
