@@ -31,6 +31,24 @@
                         <input type="text" name="prod_date" class="form-control" required>
                     </div>
 
+                    <div class="form-group">
+                        <label>Team</label>
+                        <input type="text" name="team" class="form-control" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label>Jam Mulai</label>
+                            <input type="text" name="mulai" id="mulai" class="form-control time-picker"
+                                placeholder="--:--" required>
+                        </div>
+                        <div class="form-group col-6">
+                            <label>Jam Selesai</label>
+                            <input type="text" name="selesai" id="selesai" class="form-control time-picker"
+                                placeholder="--:--">
+                        </div>
+                    </div>
+
                 </div>
 
                 <div class="modal-footer">

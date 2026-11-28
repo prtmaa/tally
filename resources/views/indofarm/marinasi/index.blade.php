@@ -160,6 +160,23 @@
             padding: 2px 4px !important;
             line-height: 1.2 !important;
         }
+
+        /* ===== WARNA BARIS (dari Parting Hasil) ===== */
+        .tr-merah {
+            background-color: #f5c2c7;
+        }
+
+        .tr-hijau {
+            background-color: #badbcc;
+        }
+
+        .tr-kuning {
+            background-color: #ffe69c;
+        }
+
+        .tr-biru {
+            background-color: #b6effb;
+        }
     </style>
 
     <div class="container-fluid">
@@ -291,26 +308,28 @@
                             `;
                         }
 
+                        let warnaClass = t.warna ? 'tr-' + t.warna : '';
+
                         miniTables += `
-                        <tr data-id="${t.id}">
-                            <td>${t.urutan}</td>
-                            <td>${t.pcs ?? ''}</td>
-                            <td>${t.berat ?? ''}</td>
-                            <td>
-                                <input type="number" step="0.01" min="0"
-                                    class="form-control bumbu" value="${t.bumbu ?? ''}">
-                            </td>
-                            <td>
-                                <input type="number" step="0.01" min="0"
-                                    class="form-control air" value="${t.air ?? ''}">
-                            </td>
-                            <td>
-                                <button class="btn btn-primary btn-sm simpanBumbuAir">
-                                    <i class="fa fa-save"></i>
-                                </button>
-                            </td>
-                        </tr>
-                        `;
+                            <tr data-id="${t.id}">
+                                <td class="${warnaClass}">${t.urutan}</td>
+                                <td class="${warnaClass}">${t.pcs ?? ''}</td>
+                                <td class="${warnaClass}">${t.berat ?? ''}</td>
+                                <td>
+                                    <input type="number" step="0.01" min="0"
+                                        class="form-control bumbu" value="${t.bumbu ?? ''}">
+                                </td>
+                                <td>
+                                    <input type="number" step="0.01" min="0"
+                                        class="form-control air" value="${t.air ?? ''}">
+                                </td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm simpanBumbuAir">
+                                        <i class="fa fa-save"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            `;
                     });
 
                     // tutup tabel terakhir

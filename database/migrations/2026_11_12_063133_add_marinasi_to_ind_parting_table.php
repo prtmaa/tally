@@ -16,7 +16,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('ind_parting', function (Blueprint $table) {
-            $table->dropColumn('string');
+            $table->dropColumn('marinasi');
         });
     }
 };

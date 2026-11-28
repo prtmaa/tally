@@ -226,6 +226,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/timbangan-parting-hasil', [IndTimbanganPartingController::class, 'storeTimbanganHasil']);
     Route::put('/timbangan-parting-hasil/{id}', [IndTimbanganPartingController::class, 'updateTimbanganHasil']);
     Route::delete('/timbangan-parting-hasil/{id}', [IndTimbanganPartingController::class, 'destroyTimbanganHasil']);
+    Route::post('/timbangan-parting-hasil/update-warna/{id}', [IndTimbanganPartingController::class, 'updateWarna']);
 
     Route::get('/marinasi/{id}', [IndMarinasiHasilController::class, 'index'])->name('marinasi.index');
 

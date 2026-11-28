@@ -318,6 +318,31 @@
             font-weight: 500;
             color: #2c2c2c;
         }
+
+        /* ===== PILIH WARNA ===== */
+        .warna-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            max-width: 240px;
+            margin: 10px auto;
+        }
+
+        .tr-merah {
+            background-color: #f5c2c7;
+        }
+
+        .tr-hijau {
+            background-color: #badbcc;
+        }
+
+        .tr-kuning {
+            background-color: #ffe69c;
+        }
+
+        .tr-biru {
+            background-color: #b6effb;
+        }
     </style>
 
     <div class="container-fluid">
@@ -475,6 +500,7 @@
                 endpointTimbanganBase: '/timbangan-parting-bahan/',
                 extraFields: [],
                 labels: {},
+                pakaiWarna: false,
                 nama: function(item) {
                     return item.keterangan ?
                         esc(item.bahan.nama_bahan) + ' - ' + esc(item.keterangan) :
@@ -490,6 +516,8 @@
                 endpointTimbanganBase: '/timbangan-parting-hasil/',
                 extraFields: [],
                 labels: {},
+                pakaiWarna: true,
+                endpointWarna: '/timbangan-parting-hasil/update-warna/',
                 nama: function(item) {
                     return item.hasil.nama_hasil +
                         (item.is_reject ? ' <span class="badge bg-danger">Reject</span>' : '');
@@ -583,6 +611,8 @@
             let panel = $(`.produk-panel[data-id=${panel_id}][data-tipe=${tipe}]`);
             let wrapper = panel.find('.table-wrapper');
 
+            let warnaClass = (cfg.pakaiWarna && data.warna) ? `tr-${data.warna}` : '';
+
             let totalRows = wrapper.find('tr.data-row').length;
 
             if (totalRows % 10 === 0) {
@@ -592,21 +622,21 @@
                 });
 
                 let table = `
-                <div class="mini-table">
-                    <table class="table table-sm table-bordered">
-                        <thead>
-                            <tr>
-                                <th>No</th>
-                                <th>PCS</th>
-                                <th>Berat</th>
-                                ${extraHeaders}
-                                <th>Opsi</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-                `;
+        <div class="mini-table">
+            <table class="table table-sm table-bordered">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>PCS</th>
+                        <th>Berat</th>
+                        ${extraHeaders}
+                        <th>Opsi</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        `;
 
                 wrapper.append(table);
             }
@@ -623,24 +653,30 @@
                 dataAttrs += ` data-${f}="${data[f] ?? ''}"`;
             });
 
+            let tombolWarna = cfg.pakaiWarna ? `
+        <a class="pilihWarnaBtn text-info ms-1">
+            <i class="fa fa-palette"></i>
+        </a>` : '';
+
             let row = `
-            <tr class="data-row" ${dataAttrs}>
-                <td>${data.urutan}</td>
-                <td class="pcs">${data.pcs ?? ''}</td>
-                <td class="berat">${data.berat ?? ''}</td>
-                ${extraCells}
-                <td>
-                    @if ($parting->isOwner())
-                        <a class="updateTimbangan text-info">
-                            <i class="fa fa-pen"></i>
-                        </a>
-                        <a class="hapusTimbangan text-danger ms-1">
-                            <i class="fa fa-trash"></i>
-                        </a>
-                    @endif
-                </td>
-            </tr>
-            `;
+    <tr class="data-row ${warnaClass}" ${dataAttrs}>
+        <td>${data.urutan}</td>
+        <td class="pcs">${data.pcs ?? ''}</td>
+        <td class="berat">${data.berat ?? ''}</td>
+        ${extraCells}
+        <td>
+            @if ($parting->isOwner())
+                <a class="updateTimbangan text-info">
+                    <i class="fa fa-pen"></i>
+                </a>
+                <a class="hapusTimbangan text-danger ms-1">
+                    <i class="fa fa-trash"></i>
+                </a>
+                ${tombolWarna}
+            @endif
+        </td>
+    </tr>
+    `;
 
             lastTable.find('tbody').append(row);
             hitungTotal(panel, tipe);
@@ -655,6 +691,7 @@
                     id: row.data('id'),
                     pcs: row.data('pcs'),
                     berat: row.data('berat'),
+                    warna: getWarnaClass(row)
                 };
 
                 config[tipe].extraFields.forEach(function(f) {
@@ -1094,6 +1131,73 @@
                             rapikanTable(panel, tipe);
                             hitungTotal(panel, tipe);
                         }
+                    });
+                }
+            });
+        });
+
+        // ===== PILIH WARNA =====
+        const WARNA_LIST = ['merah', 'hijau', 'kuning', 'biru', 'ungu', 'abu', 'orange', 'coklat'];
+        const WARNA_CLASSES = WARNA_LIST.map(w => 'tr-' + w).join(' ');
+
+        function getWarnaClass(row) {
+            for (let warna of WARNA_LIST) {
+                if (row.hasClass('tr-' + warna)) {
+                    return warna;
+                }
+            }
+            return '';
+        }
+
+        function simpanWarna(tipe, id, warna) {
+            $.ajax({
+                url: config[tipe].endpointWarna + id,
+                method: 'POST',
+                data: {
+                    warna: warna, // '' untuk reset
+                    _token: "{{ csrf_token() }}"
+                },
+                error: function() {
+                    Swal.fire('Error', 'Gagal menyimpan warna', 'warning');
+                }
+            });
+        }
+
+        $(document).on('click', '.pilihWarnaBtn', function() {
+            let row = $(this).closest('tr');
+            let panel = row.closest('.produk-panel');
+            let tipe = panel.data('tipe');
+            let id = row.data('id');
+
+            Swal.fire({
+                title: 'Pilih Warna',
+                icon: 'info',
+                html: `
+            <div class="warna-container">
+                <button class="btn-warna" data-warna="merah"  style="background:#dc3545;width:50px;height:50px;border:none;"></button>
+                <button class="btn-warna" data-warna="hijau"  style="background:#28a745;width:50px;height:50px;border:none;"></button>
+                <button class="btn-warna" data-warna="kuning" style="background:#ffc107;width:50px;height:50px;border:none;"></button>
+                <button class="btn-warna" data-warna="biru"   style="background:#17a2b8;width:50px;height:50px;border:none;"></button>
+                
+            </div>
+            <button id="resetWarna" class="btn btn-secondary btn-sm mt-3">Reset</button>
+        `,
+                showConfirmButton: false,
+                didOpen: () => {
+                    $('.btn-warna').on('click', function() {
+                        let warna = $(this).data('warna');
+
+                        row.removeClass(WARNA_CLASSES).addClass(`tr-${warna}`);
+                        simpanWarna(tipe, id, warna);
+
+                        Swal.close();
+                    });
+
+                    $('#resetWarna').on('click', function() {
+                        row.removeClass(WARNA_CLASSES);
+                        simpanWarna(tipe, id, '');
+
+                        Swal.close();
                     });
                 }
             });

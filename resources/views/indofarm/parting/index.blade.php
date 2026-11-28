@@ -41,16 +41,19 @@
                                         <thead>
                                             <tr>
                                                 <th class="text-center" style="width:5%">No</th>
-                                                <th class="text-center" style="width:25%">
+                                                <th class="text-center" style="width:22%">
                                                     Nama Parting
                                                 </th>
-                                                <th class="text-center" style="width:25%">
+                                                <th class="text-center" style="width:22%">
                                                     Nama Marinasi
                                                 </th>
-                                                <th class="text-center" style="width:20%">
+                                                <th class="text-center" style="width:18%">
                                                     Prod Date
                                                 </th>
-                                                <th class="text-center" style="width:25%">Aksi</th>
+                                                <th class="text-center" style="width:18%">
+                                                    Team
+                                                </th>
+                                                <th class="text-center" style="width:15%">Aksi</th>
                                             </tr>
 
                                         </thead>
@@ -116,6 +119,11 @@
                             data: 'prod_date'
                         },
                         {
+                            data: 'team_jam',
+                            name: 'team',
+                            orderable: false
+                        },
+                        {
                             data: 'aksi',
                             "searchable": false,
                             "orderable": false
@@ -139,6 +147,8 @@
                             .done((response) => {
                                 $('#modal-form').modal('hide');
                                 table.ajax.reload();
+                                document.querySelector('#mulai')._flatpickr.clear();
+                                document.querySelector('#selesai')._flatpickr.clear();
 
                                 Swal.fire({
                                     icon: 'success',
@@ -190,6 +200,11 @@
                         $('#modal-form [name=nama]').val(response.nama);
                         $('#modal-form [name=marinasi]').val(response.marinasi);
                         $('#modal-form [name=prod_date]').val(response.prod_date);
+                        document.querySelector('#mulai')._flatpickr.setDate(response.mulai ? response.mulai
+                            .substring(0, 5) : null);
+                        document.querySelector('#selesai')._flatpickr.setDate(response.selesai ? response
+                            .selesai.substring(0, 5) : null);
+                        $('#modal-form [name=team]').val(response.team);
                     })
                     .fail((errors) => {
                         Swal.fire({
@@ -234,5 +249,14 @@
                     }
                 })
             }
+
+            flatpickr('.time-picker', {
+                enableTime: true,
+                noCalendar: true,
+                dateFormat: 'H:i',
+                time_24hr: true,
+                minuteIncrement: 1,
+                allowInput: true
+            });
         </script>
     @endpush

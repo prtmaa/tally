@@ -15,6 +15,9 @@ class IndParting extends Model
         'marinasi',
         'prod_date',
         'klorin',
+        'team',
+        'mulai',
+        'selesai'
     ];
 
     protected $casts = [

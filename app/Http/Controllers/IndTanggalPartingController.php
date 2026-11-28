@@ -55,9 +55,8 @@ class IndTanggalPartingController extends Controller
                     auth()->user()->role == 'User' &&
                     $tanggalparting->isOwner()
                 ) {
-
                     $edit = '<button type="button"
-                            onclick="editForm(`' . route('IndTanggalParting.update', $tanggalparting->id) . '`)"
+                            onclick="editForm(`' . route('tanggalparting.update', $tanggalparting->id) . '`)"
                             class="btn btn-sm btn-info btn-flat">
                             <i class="fa fa-pen"></i>
                             </button>';
@@ -96,10 +95,15 @@ class IndTanggalPartingController extends Controller
 
     public function update(Request $request, $id)
     {
-        $tanggalparting = IndTanggalParting::find($id);
+        $tanggalparting = IndTanggalParting::findOrFail($id);
+
+        if (auth()->user()->role != 'Master' && ! $tanggalparting->isOwner()) {
+            abort(403);
+        }
+
         $tanggalparting->tanggal = $request->tanggal;
         $tanggalparting->note = $request->note;
-        $tanggalparting->update();
+        $tanggalparting->save();
 
         return response()->json('Data berhasil diubah', 200);
     }

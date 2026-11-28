@@ -22,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('ind_timbangan_parting_hasil', function (Blueprint $table) {
-            $table->string('warna', 20)->nullable()->after('air');
+           $table->dropColumn('warna');
         });
     }
 };

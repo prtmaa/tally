@@ -275,4 +275,18 @@ public function updateKlorin(Request $request, $id)
 
     return response()->json(['status' => 'success']);
 }
+
+public function updateWarna(Request $request, $id)
+{
+    $request->validate([
+        'warna' => 'nullable|in:merah,hijau,kuning,biru,ungu,abu,orange,coklat',
+    ]);
+
+    $timbangan = IndTimbanganPartingHasil::findOrFail($id);
+
+    // tambahkan cek owner seperti di method update/destroy kamu
+    $timbangan->update(['warna' => $request->warna]);
+
+    return response()->json(['success' => true]);
+}
 }

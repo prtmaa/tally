@@ -206,9 +206,9 @@
         /* kolom opsi agar pas sesuai isi icon */
         .produk-panel table th:last-child,
         .produk-panel table td:last-child {
-            width: 70px;
-            min-width: 70px;
-            max-width: 70px;
+            width: 80px;
+            min-width: 80px;
+            max-width: 80px;
             padding: 2px 4px;
             text-align: center;
             white-space: nowrap;

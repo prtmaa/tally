@@ -16,6 +16,7 @@ class IndTimbanganPartingHasil extends Model
         'berat',
         'bumbu',
         'air',
+        'warna',
         'urutan',
     ];
 

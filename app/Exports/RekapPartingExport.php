@@ -194,7 +194,7 @@ class RekapPartingExport implements FromCollection, WithEvents
                     ->setBorderStyle(Border::BORDER_THIN);
 
               
-                /*
+               /*
                 =============================
                 TABEL TEAM (H:K)
                 =============================
@@ -215,6 +215,23 @@ class RekapPartingExport implements FromCollection, WithEvents
                 for ($r = $s + 2; $r <= $s + 6; $r++) {
                     $sheet->mergeCells("H{$r}:I{$r}");
                 }
+
+                // ISI DATA TEAM (baris pertama setelah header)
+                $rTeam = $s + 2;
+
+                $jamMulai = $parting->mulai
+                    ? \Carbon\Carbon::parse($parting->mulai)->format('H:i')
+                    : '';
+                $jamSelesai = $parting->selesai
+                    ? \Carbon\Carbon::parse($parting->selesai)->format('H:i')
+                    : '';
+
+                $sheet->setCellValueExplicit("H{$rTeam}", (string) ($parting->team ?? ''), \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+                $sheet->setCellValueExplicit("J{$rTeam}", $jamMulai, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+                $sheet->setCellValueExplicit("K{$rTeam}", $jamSelesai, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+
+                $sheet->getStyle("H" . ($s + 2) . ":K" . ($s + 6))->getAlignment()
+                    ->setHorizontal($center)->setVertical($middle);
 
                 $sheet->getStyle("H{$s}:K" . ($s + 6))->getBorders()->getAllBorders()
                     ->setBorderStyle(Border::BORDER_THIN);
